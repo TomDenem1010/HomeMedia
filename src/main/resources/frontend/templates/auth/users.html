@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{auth/fragments :: head('Access management')}"></head>
+<body class="app-body">
+<aside th:replace="~{auth/fragments :: sidebar}"></aside>
+<div class="main-shell">
+    <header class="topbar"><div><span class="muted">Workspace</span><span class="breadcrumb-divider">/</span><span>AUTH</span></div><span class="topbar-badge"><span class="status-dot"></span> Access management</span></header>
+    <main class="content">
+        <div class="page-heading"><div><span class="section-label">WORKSPACE SETTINGS</span><h1>People &amp; permissions<span class="brand-dot">.</span></h1><p class="muted">The right access, for the right people.</p></div><a class="button primary" th:href="@{/auth/users/new}"><span aria-hidden="true">＋</span> Add user</a></div>
+        <div class="alert success" th:if="${param.created}" role="status">User created successfully.</div>
+        <div class="alert success" th:if="${param.updated}" role="status">User updated successfully.</div>
+        <section class="overview" aria-label="Access overview">
+            <div class="overview-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg></div>
+            <div><span class="overview-number" th:text="${#lists.size(page.users)}">0</span><span class="overview-label">Workspace users</span></div>
+            <p>Manage your team.<br><span class="muted">Keep your workspace in good hands.</span></p>
+            <span class="outline-badge">AUTH</span>
+        </section>
+        <section class="card">
+            <div class="card-heading"><div><h2>All users <span class="count" th:text="${#lists.size(page.users)}">0</span></h2><p class="muted">Create accounts and manage their permissions.</p></div><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span class="sr-only">Filter users</span><input id="user-search" type="search" placeholder="Find a user…" autocomplete="off"></label></div>
+            <div class="table-scroll"><table><thead><tr><th scope="col">USER</th><th scope="col">PERMISSIONS</th><th scope="col" class="align-right">ACTION</th></tr></thead><tbody>
+                <tr th:each="user : ${page.users}" data-user-row th:attr="data-username=${user.username}">
+                    <td><div class="user-cell"><span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(user.username, 0, 1))}">A</span><div><strong th:text="${user.username}">admin</strong><span class="user-caption">Workspace member</span></div></div></td>
+                    <td><span class="permission" th:each="authority : ${user.authorities}" th:text="${authority}">AUTH</span><span class="muted" th:if="${#sets.isEmpty(user.authorities)}">No permissions</span></td>
+                    <td class="align-right"><a class="edit-link" th:href="@{/auth/users/{id}/edit(id=${user.id})}" th:attr="aria-label=${'Edit ' + user.username}">Edit user <span aria-hidden="true">↗</span></a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(page.users)}"><td colspan="3" class="empty">No users yet. Add your first user to get started.</td></tr>
+                <tr id="no-results" hidden><td colspan="3" class="empty">No users match your search.</td></tr>
+            </tbody></table></div>
+            <div class="table-footer"><span>Access is managed through workspace permissions.</span><span>MEDIA / AUTH</span></div>
+        </section>
+        <p class="page-footnote"><span aria-hidden="true">◇</span> AUTH allows users to manage accounts and permissions.</p>
+    </main>
+</div>
+</body>
+</html>

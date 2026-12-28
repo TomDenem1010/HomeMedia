@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{auth/fragments :: head('Request unavailable')}"></head>
+<body class="error-body"><main class="error-card"><span class="section-label">MEDIA WORKSPACE</span><h1>We couldn't complete that request.</h1><p class="muted" th:if="${status == 403}">Your session may have expired, or your account does not have AUTH permission.</p><p class="muted" th:if="${status == 404}">The page or user you requested could not be found.</p><p class="muted" th:if="${status != 403 and status != 404}">Please try again. If the problem continues, contact your administrator.</p><a class="button primary" th:href="@{/auth}">Back to workspace</a><form th:action="@{/logout}" method="post"><button class="button secondary" type="submit">Sign out</button></form></main></body>
+</html>

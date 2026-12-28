@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{auth/fragments :: head('Sign in')}"></head>
+<body class="login-body">
+<main class="login-layout">
+    <section class="login-intro">
+        <a class="brand" th:href="@{/login}"><span class="brand-icon">m</span><span>media<span class="brand-dot">.</span></span></a>
+        <div class="intro-copy"><span class="eyebrow">YOUR WORKSPACE, CONNECTED</span><h1>A little more<br>order. A lot more<br><em>possibility.</em></h1><p>One place to manage access<br>and keep your workspace moving.</p></div>
+        <div class="intro-footer"><span class="status-dot"></span> Designed for your everyday.</div>
+    </section>
+    <section class="login-panel">
+        <div class="login-card">
+            <span class="section-label">MEDIA</span>
+            <h2>Welcome back.</h2><p class="muted">Sign in to your Media workspace.</p>
+            <div class="alert error" th:if="${param.error}" role="alert">Invalid username or password.</div>
+            <div class="alert success" th:if="${param.logout}" role="status">You have been signed out.</div>
+            <form th:action="@{/login}" method="post" class="form-stack">
+                <div><label for="username">Username</label><input id="username" name="username" autocomplete="username" required autofocus maxlength="50" placeholder="Your username"></div>
+                <div><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Your password"></div>
+                <button class="button primary full-width" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+            </form>
+            <p class="login-help">Need access? Contact your workspace administrator.</p>
+        </div>
+        <div class="login-footer">MEDIA WORKSPACE <span>Simple. Organized. Yours.</span></div>
+    </section>
+</main>
+</body>
+</html>

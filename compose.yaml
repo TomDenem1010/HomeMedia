@@ -1,0 +1,33 @@
+services:
+  oracle-storage-init:
+    image: gvenzl/oracle-free:23-slim
+    user: "0:0"
+    entrypoint: ["/bin/bash", "-c"]
+    # Prepare only the mount directory; Oracle itself runs as UID 54321.
+    command:
+      - "chown 54321:54321 /opt/oracle/oradata && chmod 750 /opt/oracle/oradata"
+    volumes:
+      - ./db:/opt/oracle/oradata
+
+  oracle:
+    # Non-faststart extracts database files into the host bind mount on first start.
+    image: gvenzl/oracle-free:23-slim
+    container_name: media-oracle
+    depends_on:
+      oracle-storage-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${DB_PORT:-1521}:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Set ORACLE_PASSWORD in .env}
+      APP_USER: ${APP_USER:?Set APP_USER in .env}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?Set APP_USER_PASSWORD in .env}
+    volumes:
+      - ./db:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 30
+    restart: unless-stopped

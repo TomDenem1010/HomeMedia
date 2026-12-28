@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{auth/fragments :: head(${page.editing() ? 'Edit user' : 'Add user'})}"></head>
+<body class="app-body">
+<aside th:replace="~{auth/fragments :: sidebar}"></aside>
+<div class="main-shell">
+    <header class="topbar"><div><span class="muted">Workspace</span><span class="breadcrumb-divider">/</span><a th:href="@{/auth}">AUTH</a><span class="breadcrumb-divider">/</span><span th:text="${page.editing() ? 'Edit user' : 'Add user'}">Add user</span></div><span class="topbar-badge"><span class="status-dot"></span> Access management</span></header>
+    <main class="content form-content">
+        <a class="back-link" th:href="@{/auth}">← Back to all users</a>
+        <div class="page-heading"><div><span class="section-label">PEOPLE &amp; PERMISSIONS</span><h1 th:text="${page.editing() ? 'A few details. The right access.' : 'Make room for someone new.'}">Add user</h1><p class="muted" th:text="${page.editing() ? 'Update this account and its workspace permissions.' : 'Create an account and choose its workspace permissions.'}"></p></div></div>
+        <div class="alert error" th:if="${!#lists.isEmpty(page.errors)}" role="alert"><strong>Please review the following:</strong><ul><li th:each="error : ${page.errors}" th:text="${error.message}"></li></ul></div>
+        <form th:action="${page.editing()} ? @{/auth/users/{id}(id=${page.id})} : @{/auth/users}" method="post" class="card user-form">
+            <input th:if="${page.editing()}" type="hidden" name="version" th:value="${page.version}">
+            <section class="form-section"><div class="form-section-heading"><span class="step">01</span><div><h2>Account details</h2><p class="muted">A unique identity for your workspace.</p></div></div>
+                <div class="form-stack">
+                    <div><label for="username">Username</label><input id="username" name="username" th:value="${page.username}" required minlength="3" maxlength="50" pattern="[a-zA-Z0-9._\-]{3,50}" autocomplete="off" placeholder="e.g. alex.morgan" aria-describedby="username-help"><p id="username-help" class="field-help">3–50 letters, numbers, dots, underscores or hyphens. Stored in lowercase.</p></div>
+                    <div><label for="password" th:text="${page.editing() ? 'New password' : 'Password'}">Password</label><input id="password" name="password" type="password" minlength="12" maxlength="128" th:required="${!page.editing()}" autocomplete="new-password" th:placeholder="${page.editing() ? 'Leave blank to keep the current password' : 'Choose a strong password'}" aria-describedby="password-help"><p id="password-help" class="field-help">Use 12–128 characters. Passwords are securely hashed.</p></div>
+                </div>
+            </section>
+            <section class="form-section"><div class="form-section-heading"><span class="step">02</span><div><h2>Workspace permissions</h2><p class="muted">Choose what this person can access.</p></div></div>
+                <label class="permission-option" th:each="authority : ${page.availableAuthorities}"><input type="checkbox" name="authorities" th:value="${authority}" th:checked="${page.authorities.contains(authority)}"><span><strong th:text="${authority}">AUTH</strong><span class="field-help">Manage users and their permissions.</span></span><span class="outline-badge">WORKSPACE</span></label>
+                <p class="field-help">At least one user must keep AUTH permission. Users without it cannot access this workspace.</p>
+            </section>
+            <div class="form-actions"><a class="button secondary" th:href="@{/auth}">Cancel</a><button type="submit" class="button primary" th:text="${page.editing() ? 'Save changes ↗' : 'Create user ↗'}">Create user</button></div>
+        </form>
+    </main>
+</div>
+</body>
+</html>
