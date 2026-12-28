@@ -12,8 +12,4 @@ public class LoginController {
         return new ModelAndView("auth/login");
     }
 
-    @GetMapping("/")
-    public ModelAndView home() {
-        return new ModelAndView("redirect:/auth");
-    }
 }

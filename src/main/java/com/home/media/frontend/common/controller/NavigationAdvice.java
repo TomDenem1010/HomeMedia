@@ -1,0 +1,31 @@
+package com.home.media.frontend.common.controller;
+
+import com.home.media.auth.controller.UserController;
+import com.home.media.auth.dto.UserAccessRequest;
+import com.home.media.frontend.common.model.Navigation;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+import java.util.Set;
+
+@ControllerAdvice(basePackages = "com.home.media.frontend")
+@RequiredArgsConstructor
+public class NavigationAdvice {
+
+    private final UserController userController;
+
+    @ModelAttribute("navigation")
+    public Navigation navigation(Authentication authentication, HttpServletRequest request) {
+        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+            return new Navigation(Set.of(), "");
+        }
+        var access = userController.getAccess(new UserAccessRequest(authentication.getName()));
+        String path = request.getServletPath();
+        String activeSection = path.startsWith("/difference") ? "DIFFERENCE" : path.startsWith("/auth") ? "AUTH" : "";
+        return new Navigation(access.authorities(), activeSection);
+    }
+}

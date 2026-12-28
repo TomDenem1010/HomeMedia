@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{auth/fragments :: head(${page.editing() ? 'Edit user' : 'Add user'})}"></head>
+<head th:replace="~{fragments/layout :: head(${page.editing() ? 'Edit user' : 'Add user'})}"></head>
 <body class="app-body">
-<aside th:replace="~{auth/fragments :: sidebar}"></aside>
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
 <div class="main-shell">
     <header class="topbar"><div><span class="muted">Workspace</span><span class="breadcrumb-divider">/</span><a th:href="@{/auth}">AUTH</a><span class="breadcrumb-divider">/</span><span th:text="${page.editing() ? 'Edit user' : 'Add user'}">Add user</span></div><span class="topbar-badge"><span class="status-dot"></span> Access management</span></header>
     <main class="content form-content">
@@ -18,8 +18,8 @@
                 </div>
             </section>
             <section class="form-section"><div class="form-section-heading"><span class="step">02</span><div><h2>Workspace permissions</h2><p class="muted">Choose what this person can access.</p></div></div>
-                <label class="permission-option" th:each="authority : ${page.availableAuthorities}"><input type="checkbox" name="authorities" th:value="${authority}" th:checked="${page.authorities.contains(authority)}"><span><strong th:text="${authority}">AUTH</strong><span class="field-help">Manage users and their permissions.</span></span><span class="outline-badge">WORKSPACE</span></label>
-                <p class="field-help">At least one user must keep AUTH permission. Users without it cannot access this workspace.</p>
+                <label class="permission-option" th:each="authority : ${page.availableAuthorities}"><input type="checkbox" name="authorities" th:value="${authority}" th:checked="${page.authorities.contains(authority)}"><span><strong th:text="${authority}">AUTH</strong><span class="field-help" th:text="${authority.description}"></span></span><span class="outline-badge">WORKSPACE</span></label>
+                <p class="field-help">At least one user must keep AUTH permission. Each module requires its own permission.</p>
             </section>
             <div class="form-actions"><a class="button secondary" th:href="@{/auth}">Cancel</a><button type="submit" class="button primary" th:text="${page.editing() ? 'Save changes ↗' : 'Create user ↗'}">Create user</button></div>
         </form>

@@ -1,6 +1,7 @@
 package com.home.media.frontend.auth.model;
 
 import com.home.media.auth.model.Authority;
+import com.home.media.frontend.common.model.FormError;
 
 import java.util.List;
 import java.util.Set;

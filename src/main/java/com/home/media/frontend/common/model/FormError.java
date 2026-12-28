@@ -1,4 +1,4 @@
-package com.home.media.frontend.auth.model;
+package com.home.media.frontend.common.model;
 
 public record FormError(String field, String message) {
 }

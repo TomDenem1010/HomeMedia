@@ -6,7 +6,7 @@ import com.home.media.auth.dto.UpdateUserRequest;
 import com.home.media.auth.dto.UserLookup;
 import com.home.media.auth.exception.UserManagementException;
 import com.home.media.auth.model.Authority;
-import com.home.media.frontend.auth.model.FormError;
+import com.home.media.frontend.common.model.FormError;
 import com.home.media.frontend.auth.model.UserFormPage;
 import com.home.media.frontend.auth.model.UserListPage;
 import jakarta.validation.Valid;

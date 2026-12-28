@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Backup comparison')}"></head>
+<body class="app-body">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<div class="main-shell">
+    <header class="topbar">
+        <div><span class="muted">Workspace</span><span class="breadcrumb-divider">/</span><span>DIFFERENCE</span></div>
+        <span class="topbar-badge"><span class="status-dot"></span> Backup comparison</span>
+    </header>
+    <main class="content">
+        <div class="page-heading">
+            <div>
+                <span class="section-label">YOUR FILES, ACCOUNTED FOR</span>
+                <h1>Two locations. One clear picture<span class="brand-dot">.</span></h1>
+                <p class="muted">Find the files that are missing from either backup location.</p>
+            </div>
+        </div>
+
+        <div class="alert error" th:if="${!#lists.isEmpty(page.errors)}" role="alert">
+            <strong>Please review the following:</strong>
+            <ul><li th:each="error : ${page.errors}"><strong th:text="${error.field == 'firstPath' ? 'First location: ' : 'Second location: '}"></strong><span th:text="${error.message}"></span></li></ul>
+        </div>
+
+        <form class="card comparison-form" id="comparison-form" th:action="@{/difference}" method="post">
+            <div class="card-heading">
+                <div><h2>Choose your locations</h2><p class="muted">Enter a local path, mounted drive, network share, or connected phone location. Surrounding double quotes are optional.</p></div>
+                <span class="outline-badge">READ ONLY</span>
+            </div>
+            <div class="comparison-inputs">
+                <div>
+                    <label for="firstPath">First location</label>
+                    <input id="firstPath" name="firstPath" th:value="${page.request.firstPath}" placeholder="C:\Users\User\Videos" required maxlength="32767" autocomplete="off" spellcheck="false" aria-describedby="first-path-help">
+                    <p class="field-help" id="first-path-help">All files and subfolders are scanned. These folder names define the comparison scope.</p>
+                </div>
+                <div>
+                    <label for="secondPath">Second location</label>
+                    <input id="secondPath" name="secondPath" th:value="${page.request.secondPath}" placeholder="\\storage\backup" required maxlength="32767" autocomplete="off" spellcheck="false" aria-describedby="second-path-help">
+                    <p class="field-help" id="second-path-help">Only files whose immediate folder name occurs in the first location are compared.</p>
+                </div>
+            </div>
+            <div class="comparison-actions">
+                <p class="field-help">Matching requires the same folder name, file name and exact byte size. Names are case insensitive.</p>
+                <button class="button primary" type="submit" id="compare-button">Compare locations <span aria-hidden="true">&#8599;</span></button>
+            </div>
+            <p class="comparison-progress" id="comparison-progress" role="status" hidden>Scanning both locations. Large folders may take a while. Keep this page open.</p>
+        </form>
+
+        <th:block th:if="${page.result != null}" th:with="result=${page.result}">
+            <section class="comparison-summary" aria-label="Comparison summary">
+                <div class="card summary-item"><span class="section-label">FIRST LOCATION</span><strong th:text="${result.firstFileCount}">0</strong><span class="muted">files scanned</span></div>
+                <div class="card summary-item"><span class="section-label">SECOND LOCATION</span><strong th:text="${result.secondFileCount}">0</strong><span class="muted">files in matching folders</span></div>
+                <div class="card summary-item"><span class="section-label">DIFFERENCES</span><strong th:text="${#lists.size(result.onlyInFirst) + #lists.size(result.onlyInSecond)}">0</strong><span class="muted">files unmatched across both sides</span></div>
+            </section>
+
+            <div class="alert success" th:if="${result.matching()}" role="status">All compared files have a match in the other location.</div>
+            <div class="alert warning" th:if="${!result.complete()}" role="alert">The scan is incomplete. Some locations could not be read or contained unsupported entries. The lists below are partial results and cannot confirm that all files are backed up.</div>
+
+            <section class="card difference-results" th:replace="~{difference/fragments :: fileList('Only in the first location', 'No matching file was found in the second location.', ${result.onlyInFirst})}"></section>
+            <section class="card difference-results" th:replace="~{difference/fragments :: fileList('Only in the second location', 'No matching file was found in the first location.', ${result.onlyInSecond})}"></section>
+
+            <section class="card difference-results" th:if="${!result.complete()}">
+                <div class="card-heading"><div><h2>Scan issues</h2><p class="muted">Resolve these issues and compare again for a complete result.</p></div></div>
+                <div class="scan-issues"><div th:each="issue : ${result.issues}"><code th:text="${issue.path}"></code><p th:text="${issue.message}"></p></div></div>
+            </section>
+            <p class="page-footnote"><span th:text="${result.excludedSecondFileCount}">0</span> second-location entries were excluded because their folder names were outside the first location's scope.</p>
+        </th:block>
+
+        <p class="page-footnote">For phones, copy the full location from This PC (or Ez a g&#233;p), including the phone and storage names. Keep the phone unlocked, connected by USB, and in File transfer (MTP) mode throughout the comparison.</p>
+        <p class="page-footnote">This comparison reads file metadata only. Files with matching names and sizes are treated as copies; their contents are not verified. Nothing is written to either location or saved to the database. Symbolic links are not followed.</p>
+    </main>
+</div>
+<script defer th:src="@{/js/difference.js}"></script>
+</body>
+</html>
+

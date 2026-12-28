@@ -7,11 +7,14 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 
 import java.util.Map;
 
@@ -31,14 +34,22 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/login", "/css/**", "/js/**", "/error").permitAll()
-                        // Check current permissions so revocation affects existing sessions immediately.
-                        .anyRequest().access((authentication, context) -> {
-                            var current = authentication.get();
-                            return new AuthorizationDecision(current != null && current.isAuthenticated()
-                                    && userRepository.hasAuthority(current.getName(), Authority.AUTH));
-                        }))
-                .formLogin(login -> login.loginPage("/login").defaultSuccessUrl("/auth", true).permitAll())
+                        .requestMatchers("/auth", "/auth/**").access(requireAuthority(userRepository, Authority.AUTH))
+                        .requestMatchers("/difference", "/difference/**").access(requireAuthority(userRepository, Authority.DIFFERENCE))
+                        .requestMatchers("/").authenticated()
+                        .anyRequest().denyAll())
+                .formLogin(login -> login.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
                 .build();
+    }
+
+    private AuthorizationManager<RequestAuthorizationContext> requireAuthority(UserRepository repository, Authority authority) {
+        // Check the database so permission changes affect existing sessions immediately.
+        return (authentication, context) -> {
+            var current = authentication.get();
+            return new AuthorizationDecision(current != null && current.isAuthenticated()
+                    && !(current instanceof AnonymousAuthenticationToken)
+                    && repository.hasAuthority(current.getName(), authority));
+        };
     }
 }

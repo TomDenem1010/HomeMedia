@@ -4,6 +4,8 @@ import com.home.media.auth.dto.CreateUserRequest;
 import com.home.media.auth.dto.UpdateUserRequest;
 import com.home.media.auth.dto.UserResponse;
 import com.home.media.auth.dto.UserLookup;
+import com.home.media.auth.dto.UserAccessRequest;
+import com.home.media.auth.dto.UserAccessResponse;
 import com.home.media.auth.entity.User;
 import com.home.media.auth.exception.UserManagementException;
 import com.home.media.auth.exception.UserNotFoundException;
@@ -19,6 +21,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 @Service
 @Validated
@@ -35,6 +38,12 @@ public class UserService {
 
     public List<Authority> listAuthorities() {
         return List.of(Authority.values());
+    }
+
+    public UserAccessResponse getAccess(@Valid UserAccessRequest request) {
+        var authorities = userRepository.findByUsername(normalizeUsername(request.username()))
+                .map(User::getAuthorities).orElse(Set.of());
+        return new UserAccessResponse(authorities);
     }
 
     public UserResponse getUser(@Valid UserLookup request) {

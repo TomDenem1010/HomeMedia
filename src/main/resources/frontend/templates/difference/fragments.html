@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="fileList(title, description, files)" class="card difference-results">
+    <div class="card-heading"><div><h2><span th:text="${title}"></span><span class="count" th:text="${#lists.size(files)}">0</span></h2><p class="muted" th:text="${description}"></p></div></div>
+    <div class="table-scroll">
+        <table class="file-table">
+            <thead><tr><th scope="col">FILE NAME</th><th scope="col">SIZE (GB)</th><th scope="col">IMMEDIATE FOLDER</th><th scope="col">FULL PATH</th></tr></thead>
+            <tbody>
+                <tr th:each="file : ${files}"><td th:text="${file.name}"></td><td class="file-size" th:text="${#numbers.formatDecimal(file.size / 1000000000.0, 1, 3, 'POINT')}"></td><td th:text="${file.folder}"></td><td><code th:text="${file.fullPath}"></code></td></tr>
+                <tr th:if="${#lists.isEmpty(files)}"><td class="empty" colspan="4">No unmatched files on this side.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>
