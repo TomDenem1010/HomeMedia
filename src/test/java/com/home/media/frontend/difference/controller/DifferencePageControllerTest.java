@@ -4,7 +4,9 @@ import com.home.media.difference.controller.DifferenceController;
 import com.home.media.difference.dto.ComparisonRequest;
 import com.home.media.difference.dto.ComparisonResponse;
 import com.home.media.difference.exception.ComparisonException;
+import com.home.media.difference.exception.ComparisonTimeoutException;
 import com.home.media.frontend.difference.model.ComparisonPage;
+import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,6 +69,16 @@ class DifferencePageControllerTest {
         assertNull(page.result());
     }
 
+    @Test
+    void displaysTimeoutAsComparisonErrorInsteadOfLocationAccessFailure() {
+        var timeout = new ComparisonTimeoutException(Duration.ofSeconds(30));
+        when(difference.compare(request)).thenThrow(timeout);
+        var page = page(controller.compare(request, binding));
+        assertNull(page.result());
+        assertNull(page.errors().getFirst().field());
+        assertEquals(timeout.getMessage(), page.errors().getFirst().message());
+        assertSame(request, page.request());
+    }
     private ComparisonPage page(ModelAndView view) {
         assertEquals("difference/comparison", view.getViewName());
         return (ComparisonPage)view.getModel().get("page");

@@ -8,18 +8,17 @@ import com.home.media.difference.exception.ComparisonException;
 import com.home.media.difference.model.DirectorySnapshot;
 import com.home.media.difference.model.FolderFilter;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
-
-import java.io.IOException;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 @Service
 @Validated
@@ -33,8 +32,13 @@ public class DifferenceService {
             .thenComparing(FileMetadata::fullPath, String.CASE_INSENSITIVE_ORDER);
 
     private final List<LocationScanner> locationScanners;
+    private final ComparisonExecutor comparisonExecutor;
 
     public ComparisonResponse compare(@Valid ComparisonRequest request) {
+        return comparisonExecutor.execute(() -> compareLocations(request));
+    }
+
+    private ComparisonResponse compareLocations(ComparisonRequest request) {
         String firstPath = locationPath(request.firstPath(), "firstPath");
         String secondPath = locationPath(request.secondPath(), "secondPath");
         DirectorySnapshot first = scan(firstPath, FolderFilter.all(), "firstPath");

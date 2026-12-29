@@ -19,7 +19,7 @@
 
         <div class="alert error" th:if="${!#lists.isEmpty(page.errors)}" role="alert">
             <strong>Please review the following:</strong>
-            <ul><li th:each="error : ${page.errors}"><strong th:text="${error.field == 'firstPath' ? 'First location: ' : 'Second location: '}"></strong><span th:text="${error.message}"></span></li></ul>
+            <ul><li th:each="error : ${page.errors}"><strong th:text="${error.field == 'firstPath' ? 'First location: ' : (error.field == 'secondPath' ? 'Second location: ' : 'Comparison: ')}"></strong><span th:text="${error.message}"></span></li></ul>
         </div>
 
         <form class="card comparison-form" id="comparison-form" th:action="@{/difference}" method="post">
@@ -43,7 +43,7 @@
                 <p class="field-help">Matching requires the same folder name, file name and exact byte size. Names are case insensitive.</p>
                 <button class="button primary" type="submit" id="compare-button">Compare locations <span aria-hidden="true">&#8599;</span></button>
             </div>
-            <p class="comparison-progress" id="comparison-progress" role="status" hidden>Scanning both locations. Large folders may take a while. Keep this page open.</p>
+            <p class="comparison-progress" id="comparison-progress" role="status" hidden>Comparing both locations. Keep this page open. A timeout message will appear if the comparison takes too long.</p>
         </form>
 
         <th:block th:if="${page.result != null}" th:with="result=${page.result}">

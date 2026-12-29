@@ -2,15 +2,15 @@ package com.home.media.difference.service.filesystem;
 
 import com.home.media.difference.dto.FileMetadata;
 import com.home.media.difference.service.SnapshotCollector;
-import lombok.RequiredArgsConstructor;
-
+import java.io.InterruptedIOException;
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.FileVisitResult;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
-import java.nio.file.attribute.BasicFileAttributes;
+import lombok.RequiredArgsConstructor;
 
 import static java.nio.file.FileVisitResult.CONTINUE;
 
@@ -21,13 +21,15 @@ public final class DirectoryScanVisitor extends SimpleFileVisitor<Path> {
     private final SnapshotCollector snapshot;
 
     @Override
-    public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) {
+    public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) throws IOException {
+        checkInterrupted();
         snapshot.addFolder(folderName(directory));
         return CONTINUE;
     }
 
     @Override
-    public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+    public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
+        checkInterrupted();
         String folder = folderName(file.getParent());
         if (!snapshot.includesFolder(folder)) {
             snapshot.excludeFile();
@@ -41,6 +43,7 @@ public final class DirectoryScanVisitor extends SimpleFileVisitor<Path> {
 
     @Override
     public FileVisitResult visitFileFailed(Path file, IOException exception) throws IOException {
+        checkInterrupted();
         if (file.equals(root)) {
             throw exception;
         }
@@ -49,11 +52,18 @@ public final class DirectoryScanVisitor extends SimpleFileVisitor<Path> {
     }
 
     @Override
-    public FileVisitResult postVisitDirectory(Path directory, IOException exception) {
+    public FileVisitResult postVisitDirectory(Path directory, IOException exception) throws IOException {
+        checkInterrupted();
         if (exception != null) {
             snapshot.addIssue(directory.toString(), failureMessage(exception));
         }
         return CONTINUE;
+    }
+
+    private void checkInterrupted() throws InterruptedIOException {
+        if (Thread.currentThread().isInterrupted()) {
+            throw new InterruptedIOException("The comparison was interrupted.");
+        }
     }
 
     private String folderName(Path directory) {

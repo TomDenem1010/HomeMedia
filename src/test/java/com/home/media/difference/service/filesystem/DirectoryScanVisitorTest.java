@@ -2,11 +2,12 @@ package com.home.media.difference.service.filesystem;
 
 import com.home.media.difference.model.FolderFilter;
 import com.home.media.difference.service.SnapshotCollector;
+import java.io.InterruptedIOException;
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,7 @@ class DirectoryScanVisitorTest {
     }
 
     @Test
-    void alwaysDescendsAndCollectsOnlyIncludedRegularFiles() {
+    void alwaysDescendsAndCollectsOnlyIncludedRegularFiles() throws Exception {
         when(attributes.isRegularFile()).thenReturn(true);
         when(attributes.size()).thenReturn(123L);
         assertEquals(CONTINUE, visitor.preVisitDirectory(root.resolve("Other"), attributes));
@@ -49,7 +50,7 @@ class DirectoryScanVisitorTest {
     }
 
     @Test
-    void recordsNonRegularEntriesInsteadOfFollowingThem() {
+    void recordsNonRegularEntriesInsteadOfFollowingThem() throws Exception {
         var collector = new SnapshotCollector(FolderFilter.all());
         new DirectoryScanVisitor(root, collector).visitFile(root.resolve("link"), attributes);
         assertTrue(collector.toSnapshot().files().isEmpty());
@@ -72,4 +73,17 @@ class DirectoryScanVisitorTest {
         assertTrue(issues.get(1).message().contains("disappeared"));
         assertTrue(issues.get(2).message().contains("incomplete"));
     }
-}
+    @Test
+    void interruptedComparisonStopsEveryTraversalCallback() {
+        try {
+            Thread.currentThread().interrupt();
+            assertThrows(InterruptedIOException.class, () -> visitor.preVisitDirectory(root, attributes));
+            assertThrows(InterruptedIOException.class, () -> visitor.visitFile(root.resolve("file"), attributes));
+            assertThrows(InterruptedIOException.class, () -> visitor.visitFileFailed(root, new IOException("failure")));
+            assertThrows(InterruptedIOException.class, () -> visitor.postVisitDirectory(root, null));
+            assertTrue(collector.toSnapshot().files().isEmpty());
+            assertTrue(collector.toSnapshot().folderNames().isEmpty());
+        } finally {
+            Thread.interrupted();
+        }
+    }}
