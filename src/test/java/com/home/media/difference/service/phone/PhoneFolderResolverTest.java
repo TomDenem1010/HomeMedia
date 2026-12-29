@@ -1,8 +1,8 @@
 package com.home.media.difference.service.phone;
 
-import com.home.media.difference.windows.WindowsAutomation;
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.windows.WindowsAutomation.Dispatch;
-import java.io.IOException;
+import com.home.media.difference.windows.WindowsAutomation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -66,20 +66,20 @@ class PhoneFolderResolverTest {
     @Test
     void rejectsFilesystemDeviceAndClosesParent() throws Exception {
         when(phoneEntry.booleanProperty("IsFileSystem")).thenReturn(true);
-        assertTrue(assertThrows(IOException.class, () -> resolver.resolve(windows, PhoneLocation.parse("This PC\\Phone\\Storage"))).getMessage().contains("absolute drive path"));
+        assertTrue(assertThrows(LocationScanException.class, () -> resolver.resolve(windows, PhoneLocation.parse("This PC\\Phone\\Storage"))).getMessage().contains("absolute drive path"));
         verify(computer).close();
     }
 
     @Test
     void rejectsUnavailableComputer() throws Exception {
         when(windows.computer()).thenReturn(null);
-        assertEquals("Windows This PC is unavailable.", assertThrows(IOException.class, () -> resolver.resolve(windows, PhoneLocation.parse("This PC\\Phone\\Storage"))).getMessage());
+        assertEquals("Windows This PC is unavailable.", assertThrows(LocationScanException.class, () -> resolver.resolve(windows, PhoneLocation.parse("This PC\\Phone\\Storage"))).getMessage());
     }
 
     @Test
     void retriesMissingDeviceAndEventuallyFails() throws Exception {
         when(computerItems.intProperty("Count")).thenReturn(0);
-        assertThrows(IOException.class, () -> resolver.resolve(windows, PhoneLocation.parse("This PC\\Phone\\Storage")));
+        assertThrows(LocationScanException.class, () -> resolver.resolve(windows, PhoneLocation.parse("This PC\\Phone\\Storage")));
         verify(computer, times(4)).callObject("Items");
         verify(computerItems, times(4)).close();
         verify(computer).close();
@@ -89,7 +89,7 @@ class PhoneFolderResolverTest {
     void interruptionStopsResolutionAndReleasesParent() throws Exception {
         try {
             Thread.currentThread().interrupt();
-            assertThrows(IOException.class, () -> resolver.resolve(windows, PhoneLocation.parse("This PC\\Phone\\Storage")));
+            assertThrows(LocationScanException.class, () -> resolver.resolve(windows, PhoneLocation.parse("This PC\\Phone\\Storage")));
             verify(computer).close();
         } finally {
             Thread.interrupted();

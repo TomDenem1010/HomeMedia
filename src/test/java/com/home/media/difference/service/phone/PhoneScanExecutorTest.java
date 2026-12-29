@@ -1,5 +1,6 @@
 package com.home.media.difference.service.phone;
 
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.model.DirectorySnapshot;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -50,18 +51,18 @@ class PhoneScanExecutorTest {
     @Test
     void wrapsOperationFailureAndShutsDown() {
         var cause = new IOException("device disconnected");
-        assertSame(cause, assertThrows(IOException.class, () -> executor.execute(() -> {
+        assertSame(cause, assertThrows(LocationScanException.class, () -> executor.execute(() -> {
             throw cause;
         })).getCause());
         executor.close();
-        assertThrows(RejectedExecutionException.class, () -> executor.execute(() -> null));
+        assertTrue(assertThrows(LocationScanException.class, () -> executor.execute(() -> null)).getCause() instanceof RejectedExecutionException);
     }
 
     @Test
     void cancelsPhoneWorkWhenComparisonThreadIsInterrupted() {
         try {
             Thread.currentThread().interrupt();
-            assertThrows(IOException.class, () -> executor.execute(() -> {
+            assertThrows(LocationScanException.class, () -> executor.execute(() -> {
                 new CountDownLatch(1).await();
                 return null;
             }));
@@ -69,5 +70,26 @@ class PhoneScanExecutorTest {
         } finally {
             Thread.interrupted();
         }
+    }
+
+    @Test
+    void passesExistingMediaFailureThroughWithoutWrapping() {
+        var failure = new LocationScanException("Known scan failure");
+        assertSame(failure, assertThrows(LocationScanException.class,
+                () -> executor.execute(() -> { throw failure; })));
+    }
+
+    @Test
+    void wrapsUnexpectedRuntimeFailureAsLocationScanFailure() {
+        var failure = new IllegalStateException("Unexpected failure");
+        assertSame(failure, assertThrows(LocationScanException.class,
+                () -> executor.execute(() -> { throw failure; })).getCause());
+    }
+
+    @Test
+    void wrapsErrorsWithTheirOriginalCause() {
+        var failure = new AssertionError("Fatal failure");
+        assertSame(failure, assertThrows(LocationScanException.class,
+                () -> executor.execute(() -> { throw failure; })).getCause());
     }
 }

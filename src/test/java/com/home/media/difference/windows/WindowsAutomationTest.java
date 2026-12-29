@@ -1,10 +1,10 @@
 package com.home.media.difference.windows;
 
-import java.io.IOException;
+import com.home.media.difference.exception.LocationScanException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -26,7 +26,7 @@ class WindowsAutomationTest {
 
     @Test
     void rejectsUnsupportedPlatformWithoutLoadingDlls() {
-        var failure = assertThrows(IOException.class, WindowsAutomation::new);
+        var failure = assertThrows(LocationScanException.class, WindowsAutomation::new);
         assertEquals("Phone scanning requires 64-bit Windows.", failure.getMessage());
     }
 }

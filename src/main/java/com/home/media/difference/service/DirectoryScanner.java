@@ -1,16 +1,16 @@
 package com.home.media.difference.service;
 
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.model.DirectorySnapshot;
 import com.home.media.difference.model.FolderFilter;
 import com.home.media.difference.service.filesystem.DirectoryScanVisitor;
-import org.springframework.stereotype.Component;
-
 import java.io.IOException;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
+import org.springframework.stereotype.Component;
 
 @Component
 public class DirectoryScanner implements LocationScanner {
@@ -41,7 +41,7 @@ public class DirectoryScanner implements LocationScanner {
     private void requireDirectory(Path root) throws IOException {
         var attributes = Files.readAttributes(root, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         if (!attributes.isDirectory()) {
-            throw new IOException("The path is not a directory.");
+            throw new LocationScanException("The path is not a directory.");
         }
     }
 }

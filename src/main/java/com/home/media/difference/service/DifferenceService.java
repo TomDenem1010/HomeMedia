@@ -5,6 +5,7 @@ import com.home.media.difference.dto.ComparisonResponse;
 import com.home.media.difference.dto.FileMetadata;
 import com.home.media.difference.dto.ScanIssue;
 import com.home.media.difference.exception.ComparisonException;
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.model.DirectorySnapshot;
 import com.home.media.difference.model.FolderFilter;
 import jakarta.validation.Valid;
@@ -83,8 +84,8 @@ public class DifferenceService {
                 .findFirst().orElseThrow(() -> invalidPath(field));
         try {
             return scanner.scan(location, filter);
-        } catch (IOException | SecurityException exception) {
-            throw new ComparisonException(field, scanner.accessFailureMessage());
+        } catch (IOException | LocationScanException | SecurityException exception) {
+            throw new ComparisonException(field, scanner.accessFailureMessage(), exception);
         }
     }
 

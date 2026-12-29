@@ -1,5 +1,6 @@
 package com.home.media.difference.windows;
 
+import com.home.media.difference.exception.LocationScanException;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
@@ -35,7 +36,7 @@ final class WindowsNativeBindings {
     }
 
     private static MethodHandle bind(SymbolLookup library, String name, FunctionDescriptor descriptor) {
-        return LINKER.downcallHandle(library.find(name).orElseThrow(), descriptor);
+        return LINKER.downcallHandle(library.find(name).orElseThrow(() -> new LocationScanException("The Windows library does not expose " + name + ".")), descriptor);
     }
 
     record NativeFunction(long address, FunctionDescriptor descriptor) {

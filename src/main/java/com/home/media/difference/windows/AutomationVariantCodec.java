@@ -1,21 +1,21 @@
 package com.home.media.difference.windows;
 
-import java.io.IOException;
+import com.home.media.difference.exception.LocationScanException;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
 import java.nio.charset.StandardCharsets;
 
+import static com.home.media.difference.windows.NativeCalls.call;
+import static com.home.media.difference.windows.NativeCalls.callInt;
+import static com.home.media.difference.windows.NativeCalls.function;
+import static com.home.media.difference.windows.NativeCalls.wideString;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import static java.lang.foreign.ValueLayout.JAVA_SHORT;
-import static com.home.media.difference.windows.NativeCalls.wideString;
-import static com.home.media.difference.windows.NativeCalls.function;
-import static com.home.media.difference.windows.NativeCalls.call;
-import static com.home.media.difference.windows.NativeCalls.callInt;
 
 /** Converts Java values to Win64 VARIANTs and copies native results into Java-owned values. */
 final class AutomationVariantCodec {
@@ -37,23 +37,23 @@ final class AutomationVariantCodec {
         this.dispatchFactory = dispatchFactory;
     }
 
-    void writeArgument(MemorySegment variant, Object value, Arena temporary) throws IOException {
+    void writeArgument(MemorySegment variant, Object value, Arena temporary) {
         if (value instanceof Integer number) {
             variant.set(JAVA_SHORT, 0, (short) 3);
             variant.set(JAVA_INT, VARIANT_DATA, number);
         } else if (value instanceof String text) {
             MemorySegment bstr = (MemorySegment) call(WindowsNativeBindings.ALLOCATE_STRING, wideString(temporary, text), text.length());
             if (bstr.address() == 0) {
-                throw new IOException("Windows could not allocate an Automation string.");
+                throw new LocationScanException("Windows could not allocate an Automation string.");
             }
             variant.set(JAVA_SHORT, 0, (short) 8);
             variant.set(ADDRESS, VARIANT_DATA, bstr);
         } else {
-            throw new IOException("Unsupported Windows Automation argument.");
+            throw new LocationScanException("Unsupported Windows Automation argument.");
         }
     }
 
-    Object readVariant(MemorySegment variant) throws IOException {
+    Object readVariant(MemorySegment variant) {
         int type = Short.toUnsignedInt(variant.get(JAVA_SHORT, 0));
         return switch (type) {
             case 0, 1 -> null; // VT_EMPTY and VT_NULL contain no value.
@@ -67,11 +67,11 @@ final class AutomationVariantCodec {
             case 18 -> Short.toUnsignedInt(variant.get(JAVA_SHORT, VARIANT_DATA));
             case 19, 23 -> Integer.toUnsignedLong(variant.get(JAVA_INT, VARIANT_DATA));
             case 20, 21 -> variant.get(JAVA_LONG, VARIANT_DATA);
-            default -> throw new IOException("Unsupported Windows Automation value type: " + type);
+            default -> throw new LocationScanException("Unsupported Windows Automation value type: " + type);
         };
     }
 
-    private WindowsAutomation.Dispatch retainDispatch(MemorySegment pointer) throws IOException {
+    private WindowsAutomation.Dispatch retainDispatch(MemorySegment pointer) {
         if (pointer.address() == 0) {
             return null;
         }
@@ -80,7 +80,7 @@ final class AutomationVariantCodec {
         return dispatchFactory.create(pointer);
     }
 
-    private String readString(MemorySegment bstr) throws IOException {
+    private String readString(MemorySegment bstr) {
         if (bstr.address() == 0) {
             return "";
         }
@@ -88,7 +88,7 @@ final class AutomationVariantCodec {
         return new String(bstr.reinterpret(Math.multiplyExact(length, 2)).toArray(JAVA_BYTE), StandardCharsets.UTF_16LE);
     }
 
-    void freeExceptionStrings(MemorySegment exceptionInfo) throws IOException {
+    void freeExceptionStrings(MemorySegment exceptionInfo) {
         // EXCEPINFO owns source, description and help-file BSTRs at these Win64 offsets.
         for (long offset : new long[]{8, 16, 24}) {
             MemorySegment text = exceptionInfo.get(ADDRESS, offset);

@@ -1,6 +1,6 @@
 package com.home.media.difference.windows;
 
-import java.io.IOException;
+import com.home.media.difference.exception.LocationScanException;
 import java.lang.foreign.Arena;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +41,7 @@ class DispatchInvokerTest {
     void reportsMemberLookupFailureBeforeAllocatingAutomationValues() {
         calls.when(() -> NativeCalls.callInt(any(), any(Object[].class))).thenReturn(0x80004005);
         calls.when(() -> NativeCalls.checkResult(anyInt(), anyString())).thenCallRealMethod();
-        var failure = assertThrows(IOException.class,
+        var failure = assertThrows(LocationScanException.class,
                 () -> invoker.invoke(arena.allocate(8, 8), "Method", 1));
         assertTrue(failure.getMessage().contains("GetIDsOfNames: Method"));
         verifyNoInteractions(codec);

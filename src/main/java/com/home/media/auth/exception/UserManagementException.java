@@ -1,9 +1,10 @@
 package com.home.media.auth.exception;
 
+import com.home.media.common.exception.MediaException;
 import lombok.Getter;
 
 @Getter
-public class UserManagementException extends RuntimeException {
+public class UserManagementException extends MediaException {
 
     private final String field;
 

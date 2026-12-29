@@ -1,5 +1,6 @@
 package com.home.media.difference.service;
 
+import com.home.media.common.exception.MediaException;
 import com.home.media.difference.dto.ComparisonResponse;
 import com.home.media.difference.exception.ComparisonException;
 import com.home.media.difference.exception.ComparisonTimeoutException;
@@ -58,13 +59,10 @@ public class ComparisonExecutor {
 
     private RuntimeException failure(ExecutionException exception) {
         Throwable cause = exception.getCause();
-        if (cause instanceof RuntimeException failure) {
+        if (cause instanceof MediaException failure) {
             return failure;
         }
-        if (cause instanceof Error failure) {
-            throw failure;
-        }
-        return new ComparisonException(null, "The comparison could not be completed.");
+        return new ComparisonException(null, "The comparison could not be completed.", cause);
     }
 
     @PreDestroy

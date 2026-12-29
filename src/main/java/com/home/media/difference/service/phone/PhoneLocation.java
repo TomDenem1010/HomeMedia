@@ -1,6 +1,6 @@
 package com.home.media.difference.service.phone;
 
-import java.io.IOException;
+import com.home.media.difference.exception.LocationScanException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -15,10 +15,10 @@ public record PhoneLocation(String path, List<String> parts) {
                 || location.regionMatches(true, 0, "Ez a g\u00e9p\\", 0, "Ez a g\u00e9p\\".length());
     }
 
-    public static PhoneLocation parse(String location) throws IOException {
+    public static PhoneLocation parse(String location) {
         var parts = Arrays.stream(location.split("\\\\")).filter(part -> !part.isEmpty()).toList();
         if (parts.size() < 3) {
-            throw new IOException("A device name and storage folder are required.");
+            throw new LocationScanException("A device name and storage folder are required.");
         }
         return new PhoneLocation(location, parts);
     }

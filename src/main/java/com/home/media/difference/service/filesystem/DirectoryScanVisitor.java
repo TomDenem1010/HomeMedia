@@ -1,8 +1,8 @@
 package com.home.media.difference.service.filesystem;
 
 import com.home.media.difference.dto.FileMetadata;
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.service.SnapshotCollector;
-import java.io.InterruptedIOException;
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -45,7 +45,7 @@ public final class DirectoryScanVisitor extends SimpleFileVisitor<Path> {
     public FileVisitResult visitFileFailed(Path file, IOException exception) throws IOException {
         checkInterrupted();
         if (file.equals(root)) {
-            throw exception;
+            throw new LocationScanException("The selected directory could not be read.", exception);
         }
         snapshot.addIssue(file.toString(), failureMessage(exception));
         return CONTINUE;
@@ -60,9 +60,9 @@ public final class DirectoryScanVisitor extends SimpleFileVisitor<Path> {
         return CONTINUE;
     }
 
-    private void checkInterrupted() throws InterruptedIOException {
+    private void checkInterrupted() {
         if (Thread.currentThread().isInterrupted()) {
-            throw new InterruptedIOException("The comparison was interrupted.");
+            throw new LocationScanException("The comparison was interrupted.");
         }
     }
 

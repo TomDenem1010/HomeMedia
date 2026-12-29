@@ -1,5 +1,6 @@
 package com.home.media.difference.windows;
 
+import com.home.media.difference.exception.LocationScanException;
 import java.io.IOException;
 import java.lang.foreign.Arena;
 import java.lang.invoke.MethodHandle;
@@ -42,24 +43,30 @@ class NativeCallsTest {
     }
 
     @Test
-    void wrapsCheckedFailuresButPreservesErrors() throws Exception {
+    void wrapsCheckedFailuresAndErrors() throws Exception {
         var checked = new IOException("failure");
         var checkedHandle = MethodHandles.throwException(Object.class, IOException.class).bindTo(checked);
-        assertSame(checked, assertThrows(IOException.class, () -> NativeCalls.call(checkedHandle)).getCause());
+        assertSame(checked, assertThrows(LocationScanException.class, () -> NativeCalls.call(checkedHandle)).getCause());
         var fatal = new AssertionError("fatal");
         var errorHandle = MethodHandles.throwException(Object.class, AssertionError.class).bindTo(fatal);
-        assertSame(fatal, assertThrows(AssertionError.class, () -> NativeCalls.call(errorHandle)));
+        assertSame(fatal, assertThrows(LocationScanException.class, () -> NativeCalls.call(errorHandle)).getCause());
     }
 
     @Test
     void onlyRejectsFailureHresults() {
         assertDoesNotThrow(() -> NativeCalls.checkResult(0, "operation"));
         assertDoesNotThrow(() -> NativeCalls.checkResult(1, "operation"));
-        var failure = assertThrows(IOException.class, () -> NativeCalls.checkResult(-2147467259, "Invoke"));
+        var failure = assertThrows(LocationScanException.class, () -> NativeCalls.checkResult(-2147467259, "Invoke"));
         assertTrue(failure.getMessage().contains("80004005"));
         assertTrue(failure.getMessage().contains("Invoke"));
     }
 
+    @Test
+    void preservesExistingMediaExceptionFromCallback() {
+        var failure = new LocationScanException("Known native failure");
+        var callback = MethodHandles.throwException(Object.class, LocationScanException.class).bindTo(failure);
+        assertSame(failure, assertThrows(LocationScanException.class, () -> NativeCalls.call(callback)));
+    }
     @AfterEach
     void tearDown() throws Exception {
         arena.close();

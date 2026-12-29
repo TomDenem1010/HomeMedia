@@ -1,9 +1,9 @@
 package com.home.media.difference.service.phone;
 
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.model.FolderFilter;
 import com.home.media.difference.service.SnapshotCollector;
 import com.home.media.difference.windows.WindowsAutomation.Dispatch;
-import java.io.IOException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +38,7 @@ class PhoneFileReaderTest {
 
     @Test
     void fallsBackToNameIfExtendedPropertyIsUnavailable() throws Exception {
-        when(entry.call("ExtendedProperty", "System.FileName")).thenThrow(new IOException("unsupported"));
+        when(entry.call("ExtendedProperty", "System.FileName")).thenThrow(new LocationScanException("unsupported"));
         when(entry.stringProperty("Name")).thenReturn("fallback.mkv");
         when(entry.call("ExtendedProperty", "System.Size")).thenReturn(0);
         var collector = new SnapshotCollector(FolderFilter.all());

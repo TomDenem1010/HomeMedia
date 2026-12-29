@@ -1,6 +1,6 @@
 package com.home.media.difference.service.phone;
 
-import java.io.IOException;
+import com.home.media.difference.exception.LocationScanException;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +32,7 @@ class PhoneLocationTest {
     void parsesPartsAndRejectsIncompleteDevicePaths() throws Exception {
         assertEquals("Movies", location.folderName());
         assertEquals(List.of("This PC", "Phone", "Storage", "Movies"), location.parts());
-        assertThrows(IOException.class, () -> PhoneLocation.parse("This PC\\Phone"));
+        assertThrows(LocationScanException.class, () -> PhoneLocation.parse("This PC\\Phone"));
         assertThrows(UnsupportedOperationException.class, () -> location.parts().clear());
     }
 

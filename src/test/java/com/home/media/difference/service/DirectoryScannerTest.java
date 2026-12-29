@@ -1,13 +1,13 @@
 package com.home.media.difference.service;
 
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.model.FolderFilter;
-import java.io.IOException;
-import java.nio.file.FileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.Files;
+import java.nio.file.FileVisitor;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,7 +62,7 @@ class DirectoryScannerTest {
     void rejectsFileRootAndPropagatesIoFailure() throws Exception {
         var root = Path.of("fixture").toAbsolutePath();
         files.when(() -> Files.readAttributes(root, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS)).thenReturn(attributes);
-        assertEquals("The path is not a directory.", assertThrows(IOException.class, () -> scanner.scan(root.toString(), FolderFilter.all())).getMessage());
+        assertEquals("The path is not a directory.", assertThrows(LocationScanException.class, () -> scanner.scan(root.toString(), FolderFilter.all())).getMessage());
         files.when(() -> Files.readAttributes(root, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS)).thenThrow(new NoSuchFileException("missing"));
         assertThrows(NoSuchFileException.class, () -> scanner.scan(root.toString(), FolderFilter.all()));
     }

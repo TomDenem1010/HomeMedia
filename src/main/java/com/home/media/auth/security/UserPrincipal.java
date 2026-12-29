@@ -1,9 +1,9 @@
 package com.home.media.auth.security;
 
+import com.home.media.common.exception.InvalidMediaArgumentException;
 import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
@@ -31,12 +31,15 @@ public final class UserPrincipal implements UserDetails, CredentialsContainer {
 
     public UserPrincipal(Long userId, String username, String password,
                          Collection<? extends GrantedAuthority> authorities) {
-        this.userId = Objects.requireNonNull(userId);
-        if (userId <= 0) {
-            throw new IllegalArgumentException("The user ID must be positive.");
+        if (userId == null || userId <= 0) {
+            throw new InvalidMediaArgumentException("The user ID must be positive.");
         }
-        this.username = Objects.requireNonNull(username);
-        this.password = Objects.requireNonNull(password);
+        if (username == null || password == null || authorities == null) {
+            throw new InvalidMediaArgumentException("User credentials and authorities are required.");
+        }
+        this.userId = userId;
+        this.username = username;
+        this.password = password;
         this.authorities = List.copyOf(authorities);
     }
 

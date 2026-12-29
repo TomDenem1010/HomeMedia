@@ -1,11 +1,11 @@
 package com.home.media.difference.service.phone;
 
 import com.home.media.difference.dto.FileMetadata;
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.model.FolderFilter;
 import com.home.media.difference.service.SnapshotCollector;
-import com.home.media.difference.windows.WindowsAutomation;
 import com.home.media.difference.windows.WindowsAutomation.Dispatch;
-import java.io.IOException;
+import com.home.media.difference.windows.WindowsAutomation;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -99,7 +99,7 @@ class PhoneDirectoryReaderTest {
         when(resolver.resolve(any(), any())).thenReturn(root);
         when(root.callObject("Items")).thenReturn(items);
         when(items.intProperty("Count")).thenReturn(2);
-        when(items.callObject("Item", 1)).thenThrow(new IOException("disconnected"));
+        when(items.callObject("Item", 1)).thenThrow(new LocationScanException("disconnected"));
         var snapshot = reader.scan(location, FolderFilter.all());
         assertEquals(2, snapshot.issues().size());
         assertTrue(snapshot.issues().getFirst().message().contains("unavailable"));
@@ -108,7 +108,7 @@ class PhoneDirectoryReaderTest {
 
     @Test
     void recordsFolderFailureAndFinalAvailabilityFailure() throws Exception {
-        when(resolver.resolve(any(), any())).thenReturn(root).thenThrow(new IOException("disconnected"));
+        when(resolver.resolve(any(), any())).thenReturn(root).thenThrow(new LocationScanException("disconnected"));
         var snapshot = reader.scan(location, FolderFilter.all());
         assertEquals(2, snapshot.issues().size());
         assertTrue(snapshot.issues().getLast().message().contains("became unavailable"));
@@ -117,7 +117,7 @@ class PhoneDirectoryReaderTest {
 
     @Test
     void rejectsInvalidPathWithoutCreatingNativeSession() {
-        assertThrows(IOException.class, () -> reader.scan("This PC", FolderFilter.all()));
+        assertThrows(LocationScanException.class, () -> reader.scan("This PC", FolderFilter.all()));
         assertTrue(construction.constructed().isEmpty());
     }
 
@@ -126,7 +126,7 @@ class PhoneDirectoryReaderTest {
         when(resolver.resolve(any(), any())).thenReturn(root);
         try {
             Thread.currentThread().interrupt();
-            assertThrows(IOException.class, () -> reader.scan(location, FolderFilter.all()));
+            assertThrows(LocationScanException.class, () -> reader.scan(location, FolderFilter.all()));
             verify(construction.constructed().getFirst()).close();
         } finally {
             Thread.interrupted();

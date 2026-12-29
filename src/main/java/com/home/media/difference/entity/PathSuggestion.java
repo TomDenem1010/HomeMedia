@@ -1,5 +1,6 @@
 package com.home.media.difference.entity;
 
+import com.home.media.common.exception.InvalidMediaArgumentException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -8,7 +9,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -31,9 +31,9 @@ public class PathSuggestion {
     private long version;
 
     public PathSuggestion(String path) {
-        this.path = Objects.requireNonNull(path);
-        if (path.isBlank()) {
-            throw new IllegalArgumentException("The path must not be blank.");
+        if (path == null || path.isBlank()) {
+            throw new InvalidMediaArgumentException("The path must not be blank.");
         }
+        this.path = path;
     }
 }

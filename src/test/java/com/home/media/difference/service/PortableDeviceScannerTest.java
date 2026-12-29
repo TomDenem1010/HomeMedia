@@ -1,16 +1,16 @@
 package com.home.media.difference.service;
 
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.model.DirectorySnapshot;
 import com.home.media.difference.model.FolderFilter;
 import com.home.media.difference.service.phone.PhoneDirectoryReader;
 import com.home.media.difference.service.phone.PhoneScanExecutor;
-import java.io.IOException;
+import java.util.concurrent.Callable;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.Callable;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -55,7 +55,7 @@ class PortableDeviceScannerTest {
             System.setProperty("os.name", "Windows");
             assertSame(snapshot, scanner.scan("location", FolderFilter.all()));
             System.setProperty("os.name", "Linux");
-            assertThrows(IOException.class, () -> scanner.scan("location", FolderFilter.all()));
+            assertThrows(LocationScanException.class, () -> scanner.scan("location", FolderFilter.all()));
             verify(executor, times(1)).execute(any());
         } finally {
             System.setProperty("os.name", original);

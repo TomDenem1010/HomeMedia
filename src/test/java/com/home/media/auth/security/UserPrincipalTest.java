@@ -1,5 +1,6 @@
 package com.home.media.auth.security;
 
+import com.home.media.common.exception.InvalidMediaArgumentException;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
@@ -88,8 +89,8 @@ class UserPrincipalTest {
 
     @Test
     void rejectsMissingOrInvalidPersistentIdentity() {
-        assertThrows(NullPointerException.class, () -> new UserPrincipal(null, "admin", "hash", authorities));
-        assertThrows(IllegalArgumentException.class, () -> new UserPrincipal(0L, "admin", "hash", authorities));
-        assertThrows(IllegalArgumentException.class, () -> new UserPrincipal(-1L, "admin", "hash", authorities));
+        assertThrows(InvalidMediaArgumentException.class, () -> new UserPrincipal(null, "admin", "hash", authorities));
+        assertThrows(InvalidMediaArgumentException.class, () -> new UserPrincipal(0L, "admin", "hash", authorities));
+        assertThrows(InvalidMediaArgumentException.class, () -> new UserPrincipal(-1L, "admin", "hash", authorities));
     }
 }

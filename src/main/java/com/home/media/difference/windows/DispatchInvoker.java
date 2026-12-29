@@ -1,17 +1,16 @@
 package com.home.media.difference.windows;
 
-import java.io.IOException;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
 
 import static com.home.media.difference.windows.AutomationVariantCodec.VARIANT;
-import static com.home.media.difference.windows.NativeCalls.wideString;
-import static com.home.media.difference.windows.NativeCalls.function;
 import static com.home.media.difference.windows.NativeCalls.call;
 import static com.home.media.difference.windows.NativeCalls.callInt;
 import static com.home.media.difference.windows.NativeCalls.checkResult;
+import static com.home.media.difference.windows.NativeCalls.function;
+import static com.home.media.difference.windows.NativeCalls.wideString;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_SHORT;
@@ -36,7 +35,7 @@ final class DispatchInvoker {
         this.codec = codec;
     }
 
-    Object invoke(MemorySegment pointer, String member, int flags, Object... arguments) throws IOException {
+    Object invoke(MemorySegment pointer, String member, int flags, Object... arguments) {
         try (var temporary = Arena.ofConfined()) {
             int memberId = resolveMemberId(pointer, member, temporary);
             InvocationMemory memory = InvocationMemory.allocate(temporary, arguments.length);
@@ -50,7 +49,7 @@ final class DispatchInvoker {
         }
     }
 
-    private int resolveMemberId(MemorySegment pointer, String member, Arena temporary) throws IOException {
+    private int resolveMemberId(MemorySegment pointer, String member, Arena temporary) {
         MemorySegment names = temporary.allocate(ADDRESS);
         names.set(ADDRESS, 0, wideString(temporary, member));
         MemorySegment memberId = temporary.allocate(JAVA_INT);
@@ -59,7 +58,7 @@ final class DispatchInvoker {
         return memberId.get(JAVA_INT, 0);
     }
 
-    private void writeArguments(InvocationMemory memory, Object[] arguments, Arena temporary) throws IOException {
+    private void writeArguments(InvocationMemory memory, Object[] arguments, Arena temporary) {
         // DISPPARAMS stores positional arguments in reverse order, unlike the Java call site.
         for (int index = 0; index < arguments.length; index++) {
             codec.writeArgument(memory.argument(index), arguments[arguments.length - index - 1], temporary);
@@ -67,14 +66,14 @@ final class DispatchInvoker {
     }
 
     private void invokeMember(MemorySegment pointer, int memberId, int flags,
-                              InvocationMemory memory, String member) throws IOException {
+                              InvocationMemory memory, String member) {
         int status = callInt(function(pointer, INVOKE_SLOT, INVOKE), pointer,
                 memberId, iidNull, USER_LOCALE, (short) flags,
                 memory.parameters(), memory.result(), memory.exceptionInfo(), memory.argumentError());
         checkResult(status, "Invoke: " + member);
     }
 
-    private void clearAutomationValues(InvocationMemory memory) throws IOException {
+    private void clearAutomationValues(InvocationMemory memory) {
         // Closing the arena only frees its buffers. BSTRs and COM references need VariantClear too.
         call(WindowsNativeBindings.CLEAR_VARIANT, memory.result());
         for (int index = 0; index < memory.argumentCount(); index++) {

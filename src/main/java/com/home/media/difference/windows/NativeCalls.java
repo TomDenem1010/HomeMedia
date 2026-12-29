@@ -1,6 +1,7 @@
 package com.home.media.difference.windows;
 
-import java.io.IOException;
+import com.home.media.common.exception.MediaException;
+import com.home.media.difference.exception.LocationScanException;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
@@ -29,24 +30,24 @@ final class NativeCalls {
                 key -> WindowsNativeBindings.LINKER.downcallHandle(pointer, descriptor));
     }
 
-    static Object call(MethodHandle function, Object... arguments) throws IOException {
+    static Object call(MethodHandle function, Object... arguments) {
         try {
             return function.invokeWithArguments(arguments);
-        } catch (Error error) {
-            throw error;
+        } catch (MediaException exception) {
+            throw exception;
         } catch (Throwable exception) {
-            throw new IOException("Windows native call failed.", exception);
+            throw new LocationScanException("Windows native call failed.", exception);
         }
     }
 
-    static int callInt(MethodHandle function, Object... arguments) throws IOException {
+    static int callInt(MethodHandle function, Object... arguments) {
         return (int) call(function, arguments);
     }
 
-    static void checkResult(int status, String operation) throws IOException {
+    static void checkResult(int status, String operation) {
         // HRESULT failure is its sign bit; S_FALSE (1) is still a successful COM initialization.
         if (status < 0) {
-            throw new IOException(operation + " failed (HRESULT 0x" + Integer.toHexString(status) + ").");
+            throw new LocationScanException(operation + " failed (HRESULT 0x" + Integer.toHexString(status) + ").");
         }
     }
 

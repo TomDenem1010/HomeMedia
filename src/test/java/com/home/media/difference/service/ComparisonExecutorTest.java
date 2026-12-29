@@ -99,17 +99,17 @@ class ComparisonExecutorTest {
     }
 
     @Test
-    void preservesUnexpectedRuntimeFailures() throws Exception {
+    void wrapsUnexpectedRuntimeFailures() throws Exception {
         var failure = new IllegalArgumentException("invalid operation");
         when(result.get(30_000L, TimeUnit.MILLISECONDS)).thenThrow(new ExecutionException(failure));
-        assertSame(failure, assertThrows(IllegalArgumentException.class, () -> executor.execute(operation)));
+        assertSame(failure, assertThrows(ComparisonException.class, () -> executor.execute(operation)).getCause());
     }
 
     @Test
-    void preservesFatalErrors() throws Exception {
+    void wrapsErrorsWithTheirOriginalCause() throws Exception {
         var failure = new AssertionError("fatal failure");
         when(result.get(30_000L, TimeUnit.MILLISECONDS)).thenThrow(new ExecutionException(failure));
-        assertSame(failure, assertThrows(AssertionError.class, () -> executor.execute(operation)));
+        assertSame(failure, assertThrows(ComparisonException.class, () -> executor.execute(operation)).getCause());
     }
 
     @Test

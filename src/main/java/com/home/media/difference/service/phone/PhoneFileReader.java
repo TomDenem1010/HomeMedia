@@ -1,17 +1,16 @@
 package com.home.media.difference.service.phone;
 
 import com.home.media.difference.dto.FileMetadata;
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.service.SnapshotCollector;
 import com.home.media.difference.windows.WindowsAutomation.Dispatch;
-import org.springframework.stereotype.Component;
-
-import java.io.IOException;
 import java.util.OptionalLong;
+import org.springframework.stereotype.Component;
 
 @Component
 public class PhoneFileReader {
 
-    public void read(Dispatch entry, PhoneFolder folder, SnapshotCollector snapshot) throws IOException {
+    public void read(Dispatch entry, PhoneFolder folder, SnapshotCollector snapshot) {
         String name = fileName(entry);
         String path = folder.childPath(name);
         OptionalLong size = exactSize(entry);
@@ -22,7 +21,7 @@ public class PhoneFileReader {
         snapshot.addFile(new FileMetadata(name, size.getAsLong(), folder.name(), path));
     }
 
-    private OptionalLong exactSize(Dispatch entry) throws IOException {
+    private OptionalLong exactSize(Dispatch entry) {
         Object rawSize = entry.call("ExtendedProperty", "System.Size");
         if (rawSize == null) {
             return OptionalLong.empty();
@@ -35,13 +34,13 @@ public class PhoneFileReader {
         }
     }
 
-    private String fileName(Dispatch entry) throws IOException {
+    private String fileName(Dispatch entry) {
         try {
             Object name = entry.call("ExtendedProperty", "System.FileName");
             if (name instanceof String text && !text.isBlank()) {
                 return text;
             }
-        } catch (IOException exception) {
+        } catch (LocationScanException exception) {
         }
         return entry.stringProperty("Name");
     }

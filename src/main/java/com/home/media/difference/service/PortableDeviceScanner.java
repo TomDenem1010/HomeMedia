@@ -1,15 +1,14 @@
 package com.home.media.difference.service;
 
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.model.DirectorySnapshot;
 import com.home.media.difference.model.FolderFilter;
 import com.home.media.difference.service.phone.PhoneDirectoryReader;
 import com.home.media.difference.service.phone.PhoneLocation;
 import com.home.media.difference.service.phone.PhoneScanExecutor;
+import java.lang.foreign.ValueLayout;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.io.IOException;
-import java.lang.foreign.ValueLayout;
 
 @Component
 @RequiredArgsConstructor
@@ -29,14 +28,14 @@ public class PortableDeviceScanner implements LocationScanner {
     }
 
     @Override
-    public DirectorySnapshot scan(String location, FolderFilter filter) throws IOException {
+    public DirectorySnapshot scan(String location, FolderFilter filter) {
         requireSupportedPlatform();
         return executor.execute(() -> directoryReader.scan(location, filter));
     }
 
-    private void requireSupportedPlatform() throws IOException {
+    private void requireSupportedPlatform() {
         if (!System.getProperty("os.name").startsWith("Windows") || ValueLayout.ADDRESS.byteSize() != 8) {
-            throw new IOException("Phone scanning requires 64-bit Windows.");
+            throw new LocationScanException("Phone scanning requires 64-bit Windows.");
         }
     }
 }

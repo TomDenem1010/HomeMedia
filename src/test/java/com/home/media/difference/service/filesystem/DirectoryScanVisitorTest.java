@@ -1,8 +1,8 @@
 package com.home.media.difference.service.filesystem;
 
+import com.home.media.difference.exception.LocationScanException;
 import com.home.media.difference.model.FolderFilter;
 import com.home.media.difference.service.SnapshotCollector;
-import java.io.InterruptedIOException;
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -62,7 +62,7 @@ class DirectoryScanVisitorTest {
         var collector = new SnapshotCollector(FolderFilter.all());
         var visitor = new DirectoryScanVisitor(root, collector);
         var denied = new AccessDeniedException("root");
-        assertSame(denied, assertThrows(AccessDeniedException.class, () -> visitor.visitFileFailed(root, denied)));
+        assertSame(denied, assertThrows(LocationScanException.class, () -> visitor.visitFileFailed(root, denied)).getCause());
         visitor.visitFileFailed(root.resolve("a"), denied);
         visitor.visitFileFailed(root.resolve("b"), new NoSuchFileException("b"));
         visitor.postVisitDirectory(root, new IOException("internal"));
@@ -77,10 +77,10 @@ class DirectoryScanVisitorTest {
     void interruptedComparisonStopsEveryTraversalCallback() {
         try {
             Thread.currentThread().interrupt();
-            assertThrows(InterruptedIOException.class, () -> visitor.preVisitDirectory(root, attributes));
-            assertThrows(InterruptedIOException.class, () -> visitor.visitFile(root.resolve("file"), attributes));
-            assertThrows(InterruptedIOException.class, () -> visitor.visitFileFailed(root, new IOException("failure")));
-            assertThrows(InterruptedIOException.class, () -> visitor.postVisitDirectory(root, null));
+            assertThrows(LocationScanException.class, () -> visitor.preVisitDirectory(root, attributes));
+            assertThrows(LocationScanException.class, () -> visitor.visitFile(root.resolve("file"), attributes));
+            assertThrows(LocationScanException.class, () -> visitor.visitFileFailed(root, new IOException("failure")));
+            assertThrows(LocationScanException.class, () -> visitor.postVisitDirectory(root, null));
             assertTrue(collector.toSnapshot().files().isEmpty());
             assertTrue(collector.toSnapshot().folderNames().isEmpty());
         } finally {

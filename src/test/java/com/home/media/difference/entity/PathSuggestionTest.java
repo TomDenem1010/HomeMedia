@@ -1,5 +1,6 @@
 package com.home.media.difference.entity;
 
+import com.home.media.common.exception.InvalidMediaArgumentException;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
@@ -43,7 +44,7 @@ class PathSuggestionTest {
 
     @Test
     void rejectsMissingOrBlankPaths() {
-        assertThrows(NullPointerException.class, () -> new PathSuggestion(null));
-        assertThrows(IllegalArgumentException.class, () -> new PathSuggestion(" "));
+        assertThrows(InvalidMediaArgumentException.class, () -> new PathSuggestion(null));
+        assertThrows(InvalidMediaArgumentException.class, () -> new PathSuggestion(" "));
     }
 }

@@ -1,8 +1,7 @@
 package com.home.media.difference.windows;
 
-import java.io.IOException;
+import com.home.media.difference.exception.LocationScanException;
 import java.lang.foreign.Arena;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +18,6 @@ import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
-
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -48,7 +46,7 @@ class AutomationVariantCodecTest {
             codec.writeArgument(variant, 42, arena);
             assertEquals(3, variant.get(JAVA_SHORT, 0));
             assertEquals(42, codec.readVariant(variant));
-            assertThrows(IOException.class, () -> codec.writeArgument(variant, true, arena));
+            assertThrows(LocationScanException.class, () -> codec.writeArgument(variant, true, arena));
         }
     }
 
@@ -77,7 +75,7 @@ class AutomationVariantCodecTest {
                 assertEquals(expected, codec.readVariant(variant), "VARTYPE " + type);
             }
             variant.set(JAVA_SHORT, 0, (short)999);
-            assertThrows(IOException.class, () -> codec.readVariant(variant));
+            assertThrows(LocationScanException.class, () -> codec.readVariant(variant));
         }
     }
 

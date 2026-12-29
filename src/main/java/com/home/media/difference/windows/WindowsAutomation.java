@@ -1,17 +1,17 @@
 package com.home.media.difference.windows;
 
-import java.io.IOException;
+import com.home.media.difference.exception.LocationScanException;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import static com.home.media.difference.windows.NativeCalls.wideString;
-import static com.home.media.difference.windows.NativeCalls.function;
 import static com.home.media.difference.windows.NativeCalls.call;
 import static com.home.media.difference.windows.NativeCalls.callInt;
 import static com.home.media.difference.windows.NativeCalls.checkResult;
+import static com.home.media.difference.windows.NativeCalls.function;
+import static com.home.media.difference.windows.NativeCalls.wideString;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 
 /** Owns one single-threaded COM apartment and all dispatch wrappers created within it. */
@@ -26,10 +26,10 @@ public final class WindowsAutomation implements AutoCloseable {
     private final Dispatch shell;
     private boolean closed;
 
-    public WindowsAutomation() throws IOException {
+    public WindowsAutomation() {
         if (ADDRESS.byteSize() != 8 || !System.getProperty("os.name").startsWith("Windows")) {
             arena.close();
-            throw new IOException("Phone scanning requires 64-bit Windows.");
+            throw new LocationScanException("Phone scanning requires 64-bit Windows.");
         }
         boolean initialized = false;
         try {
@@ -40,13 +40,16 @@ public final class WindowsAutomation implements AutoCloseable {
             WindowsNativeBindings.systemLibrary("wpdshext.dll");
             invoker = new DispatchInvoker(arena.allocate(16, 4), new AutomationVariantCodec(Dispatch::new));
             shell = createShell();
-        } catch (IOException | RuntimeException | Error exception) {
+        } catch (RuntimeException | Error exception) {
             cleanupFailedInitialization(initialized, exception);
-            throw exception;
+            if (exception instanceof LocationScanException failure) {
+                throw failure;
+            }
+            throw new LocationScanException("Windows automation could not be initialized.", exception);
         }
     }
 
-    private Dispatch createShell() throws IOException {
+    private Dispatch createShell() {
         MemorySegment classId = arena.allocate(16, 4);
         MemorySegment dispatchId = arena.allocate(16, 4);
         MemorySegment result = arena.allocate(ADDRESS);
@@ -65,23 +68,23 @@ public final class WindowsAutomation implements AutoCloseable {
             if (initialized) {
                 call(WindowsNativeBindings.UNINITIALIZE);
             }
-        } catch (IOException cleanup) {
+        } catch (LocationScanException cleanup) {
             failure.addSuppressed(cleanup);
         } finally {
             arena.close();
         }
     }
 
-    public Dispatch computer() throws IOException {
+    public Dispatch computer() {
         checkThread();
         // Shell namespace 17 is This PC, including MTP devices that are not filesystem drives.
         return shell.callObject("NameSpace", 17);
     }
 
-    private Object invoke(Dispatch target, String member, int flags, Object... arguments) throws IOException {
+    private Object invoke(Dispatch target, String member, int flags, Object... arguments) {
         checkThread();
         if (target.closed) {
-            throw new IOException("The Windows object has already been released.");
+            throw new LocationScanException("The Windows object has already been released.");
         }
         return invoker.invoke(target.pointer, member, flags, arguments);
     }
@@ -89,12 +92,12 @@ public final class WindowsAutomation implements AutoCloseable {
     // COM pointers and the confined arena must only be used and released on their owning OS thread.
     private void checkThread() {
         if (Thread.currentThread() != owner || closed) {
-            throw new IllegalStateException("Windows Automation must be used on its owning thread while open.");
+            throw new LocationScanException("Windows Automation must be used on its owning thread while open.");
         }
     }
 
     @Override
-    public void close() throws IOException {
+    public void close() {
         checkThread();
         try {
             releaseDispatchObjects();
@@ -108,13 +111,13 @@ public final class WindowsAutomation implements AutoCloseable {
         }
     }
 
-    private void releaseDispatchObjects() throws IOException {
-        IOException failure = null;
+    private void releaseDispatchObjects() {
+        LocationScanException failure = null;
         // Release children before their parents, and continue cleanup if one release fails.
         for (Dispatch object : new ArrayList<>(objects).reversed()) {
             try {
                 object.close();
-            } catch (IOException exception) {
+            } catch (LocationScanException exception) {
                 if (failure == null) {
                     failure = exception;
                 } else {
@@ -136,51 +139,51 @@ public final class WindowsAutomation implements AutoCloseable {
             objects.add(this);
         }
 
-        public Object call(String member, Object... arguments) throws IOException {
+        public Object call(String member, Object... arguments) {
             return invoke(this, member, DISPATCH_METHOD, arguments);
         }
 
-        public Dispatch callObject(String member, Object... arguments) throws IOException {
+        public Dispatch callObject(String member, Object... arguments) {
             return objectResult(call(member, arguments));
         }
 
-        public Dispatch objectProperty(String member) throws IOException {
+        public Dispatch objectProperty(String member) {
             return objectResult(invoke(this, member, DISPATCH_PROPERTYGET));
         }
 
-        public String stringProperty(String member) throws IOException {
+        public String stringProperty(String member) {
             Object value = invoke(this, member, DISPATCH_PROPERTYGET);
             if (value instanceof String text) {
                 return text;
             }
-            throw new IOException("Windows property is not a string: " + member);
+            throw new LocationScanException("Windows property is not a string: " + member);
         }
 
-        public boolean booleanProperty(String member) throws IOException {
+        public boolean booleanProperty(String member) {
             Object value = invoke(this, member, DISPATCH_PROPERTYGET);
             if (value instanceof Boolean result) {
                 return result;
             }
-            throw new IOException("Windows property is not a boolean: " + member);
+            throw new LocationScanException("Windows property is not a boolean: " + member);
         }
 
-        public int intProperty(String member) throws IOException {
+        public int intProperty(String member) {
             Object value = invoke(this, member, DISPATCH_PROPERTYGET);
             if (value instanceof Integer number) {
                 return number;
             }
-            throw new IOException("Windows property is not an integer: " + member);
+            throw new LocationScanException("Windows property is not an integer: " + member);
         }
 
-        private Dispatch objectResult(Object value) throws IOException {
+        private Dispatch objectResult(Object value) {
             if (value == null || value instanceof Dispatch) {
                 return (Dispatch) value;
             }
-            throw new IOException("Windows did not return an Automation object.");
+            throw new LocationScanException("Windows did not return an Automation object.");
         }
 
         @Override
-        public void close() throws IOException {
+        public void close() {
             checkThread();
             if (!closed) {
                 try {
