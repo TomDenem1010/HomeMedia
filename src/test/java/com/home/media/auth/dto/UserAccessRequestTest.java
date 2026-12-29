@@ -12,20 +12,23 @@ class UserAccessRequestTest {
     private UserAccessRequest request;
 
     @BeforeEach
-    void setUp() throws Exception {
-        request = new UserAccessRequest("admin");
+    void setUp() {
+        request = new UserAccessRequest(42L);
     }
 
     @Test
-    void retainsUsername() {
-        assertEquals("admin", request.username());
+    void retainsStableUserId() {
+        assertEquals(42L, request.userId());
     }
 
     @Test
-    void rejectsBlankUsername() {
+    void requiresPositiveUserId() {
         try (var factory = Validation.buildDefaultValidatorFactory()) {
-            assertFalse(factory.getValidator().validate(new UserAccessRequest(" ")).isEmpty());
-            assertTrue(factory.getValidator().validate(new UserAccessRequest("admin")).isEmpty());
+            var validator = factory.getValidator();
+            assertFalse(validator.validate(new UserAccessRequest(null)).isEmpty());
+            assertFalse(validator.validate(new UserAccessRequest(0L)).isEmpty());
+            assertFalse(validator.validate(new UserAccessRequest(-1L)).isEmpty());
+            assertTrue(validator.validate(request).isEmpty());
         }
     }
 }

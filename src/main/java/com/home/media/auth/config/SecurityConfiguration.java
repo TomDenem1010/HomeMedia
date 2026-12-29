@@ -2,21 +2,17 @@ package com.home.media.auth.config;
 
 import com.home.media.auth.model.Authority;
 import com.home.media.auth.repository.UserRepository;
+import com.home.media.auth.security.AuthorityAuthorizationManager;
 import jakarta.servlet.DispatcherType;
+import java.util.Map;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authorization.AuthorizationDecision;
-import org.springframework.security.authorization.AuthorizationManager;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
-
-import java.util.Map;
 
 @Configuration
 @EnableConfigurationProperties(BootstrapProperties.class)
@@ -34,8 +30,8 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/login", "/css/**", "/js/**", "/error").permitAll()
-                        .requestMatchers("/auth", "/auth/**").access(requireAuthority(userRepository, Authority.AUTH))
-                        .requestMatchers("/difference", "/difference/**").access(requireAuthority(userRepository, Authority.DIFFERENCE))
+                        .requestMatchers("/auth", "/auth/**").access(new AuthorityAuthorizationManager(userRepository, Authority.AUTH))
+                        .requestMatchers("/difference", "/difference/**").access(new AuthorityAuthorizationManager(userRepository, Authority.DIFFERENCE))
                         .requestMatchers("/").authenticated()
                         .anyRequest().denyAll())
                 .formLogin(login -> login.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
@@ -43,12 +39,4 @@ public class SecurityConfiguration {
                 .build();
     }
 
-    private AuthorizationManager<RequestAuthorizationContext> requireAuthority(UserRepository repository, Authority authority) {
-        return (authentication, context) -> {
-            var current = authentication.get();
-            return new AuthorizationDecision(current != null && current.isAuthenticated()
-                    && !(current instanceof AnonymousAuthenticationToken)
-                    && repository.hasAuthority(current.getName(), authority));
-        };
-    }
 }

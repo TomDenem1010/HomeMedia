@@ -1,6 +1,7 @@
 package com.home.media.auth.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
-public record UserAccessRequest(@NotBlank String username) {
+public record UserAccessRequest(@NotNull @Positive Long userId) {
 }

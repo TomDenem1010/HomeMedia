@@ -63,10 +63,10 @@ class UserServiceTest {
     }
 
     @Test
-    void normalizesAccessLookupAndReturnsNoRightsForUnknownUsers() {
-        doReturn(Optional.of(administrator)).when(repository).findByUsername("admin");
-        assertEquals(Set.of(Authority.AUTH), service.getAccess(new UserAccessRequest("ADMIN")).authorities());
-        assertTrue(service.getAccess(new UserAccessRequest("missing")).authorities().isEmpty());
+    void loadsAccessByUserIdAndReturnsNoRightsForUnknownUsers() {
+        doReturn(Optional.of(administrator)).when(repository).findById(1L);
+        assertEquals(Set.of(Authority.AUTH), service.getAccess(new UserAccessRequest(1L)).authorities());
+        assertTrue(service.getAccess(new UserAccessRequest(99L)).authorities().isEmpty());
     }
 
     @Test
@@ -161,6 +161,14 @@ class UserServiceTest {
         verifyNoInteractions(encoder);
     }
 
+    @Test
+    void usernameReuseDoesNotChangeAccessForExistingUserId() {
+        administrator.update("renamed-admin", null, Set.of(Authority.DIFFERENCE));
+        doReturn(Optional.of(administrator)).when(repository).findById(1L);
+        assertEquals(Set.of(Authority.DIFFERENCE), service.getAccess(new UserAccessRequest(1L)).authorities());
+        verify(repository).findById(1L);
+        verify(repository, never()).findByUsername(anyString());
+    }
     private UpdateUserRequest update(long version, String password, Set<Authority> authorities) {
         return new UpdateUserRequest(1L, version, "READER", password, authorities);
     }

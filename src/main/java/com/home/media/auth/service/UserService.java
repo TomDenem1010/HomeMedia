@@ -2,26 +2,25 @@ package com.home.media.auth.service;
 
 import com.home.media.auth.dto.CreateUserRequest;
 import com.home.media.auth.dto.UpdateUserRequest;
-import com.home.media.auth.dto.UserResponse;
-import com.home.media.auth.dto.UserLookup;
 import com.home.media.auth.dto.UserAccessRequest;
 import com.home.media.auth.dto.UserAccessResponse;
+import com.home.media.auth.dto.UserLookup;
+import com.home.media.auth.dto.UserResponse;
 import com.home.media.auth.entity.User;
 import com.home.media.auth.exception.UserManagementException;
 import com.home.media.auth.exception.UserNotFoundException;
 import com.home.media.auth.model.Authority;
 import com.home.media.auth.repository.UserRepository;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
-
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
 @Service
 @Validated
@@ -41,7 +40,7 @@ public class UserService {
     }
 
     public UserAccessResponse getAccess(@Valid UserAccessRequest request) {
-        var authorities = userRepository.findByUsername(normalizeUsername(request.username()))
+        var authorities = userRepository.findById(request.userId())
                 .map(User::getAuthorities).orElse(Set.of());
         return new UserAccessResponse(authorities);
     }

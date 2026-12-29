@@ -32,7 +32,7 @@ class UserControllerTest {
     @Test
     void delegatesEveryOperationAndWrapsListsInRecords() {
         var user = new UserResponse(1L, "admin", Set.of(Authority.AUTH), 0);
-        var accessRequest = new UserAccessRequest("admin");
+        var accessRequest = new UserAccessRequest(1L);
         var access = new UserAccessResponse(user.authorities());
         var lookup = new UserLookup(1L);
         var create = new CreateUserRequest("admin", "password", user.authorities());
