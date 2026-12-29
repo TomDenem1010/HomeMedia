@@ -92,6 +92,19 @@ class PathSuggestionServiceTest {
         verifyNoInteractions(repository);
     }
 
+    @Test
+    void skipsNullEmptyAndWhitespacePathsBeforeAccessingRepository() {
+        service.remember(new ComparisonRequest(null, ""));
+        service.remember(new ComparisonRequest(" ", "\t\n"));
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void remembersValidPathWhileSkippingEmptyCandidate() {
+        service.remember(new ComparisonRequest("\"  \"", "C:\\Media"));
+        assertEquals(List.of("C:\\Media"), savedPaths());
+    }
+
     private List<String> savedPaths() {
         return saved.stream().map(PathSuggestion::getPath).toList();
     }

@@ -1,6 +1,6 @@
 package com.home.media.difference.entity;
 
-import com.home.media.common.exception.InvalidMediaArgumentException;
+import com.home.media.common.entity.AbstractAuditEntity;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PathSuggestionTest {
@@ -34,17 +33,13 @@ class PathSuggestionTest {
     void mapsOnlyRequiredColumnsAndSupportsLongPaths() throws Exception {
         var fields = Arrays.stream(PathSuggestion.class.getDeclaredFields())
                 .map(field -> field.getName()).collect(Collectors.toSet());
-        assertEquals(Set.of("id", "path", "version"), fields);
+        assertEquals(Set.of("id", "path"), fields);
+        assertEquals(AbstractAuditEntity.class, PathSuggestion.class.getSuperclass());
         assertEquals("MEDIA_PATH_SUGGESTION", PathSuggestion.class.getAnnotation(Table.class).name());
         assertTrue(PathSuggestion.class.getDeclaredField("path").isAnnotationPresent(Lob.class));
-        assertTrue(PathSuggestion.class.getDeclaredField("version").isAnnotationPresent(Version.class));
+        assertTrue(AbstractAuditEntity.class.getDeclaredField("version").isAnnotationPresent(Version.class));
         String longPath = "C:\\" + "a".repeat(10_000);
         assertEquals(longPath, new PathSuggestion(longPath).getPath());
     }
 
-    @Test
-    void rejectsMissingOrBlankPaths() {
-        assertThrows(InvalidMediaArgumentException.class, () -> new PathSuggestion(null));
-        assertThrows(InvalidMediaArgumentException.class, () -> new PathSuggestion(" "));
-    }
 }

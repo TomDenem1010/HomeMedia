@@ -1,6 +1,7 @@
 package com.home.media.auth.entity;
 
 import com.home.media.auth.model.Authority;
+import com.home.media.common.entity.AbstractAuditEntity;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -12,7 +13,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,7 +24,7 @@ import java.util.Set;
 @Table(name = "MEDIA_USERS")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class User {
+public class User extends AbstractAuditEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,9 +42,6 @@ public class User {
     @Column(name = "AUTHORITY", nullable = false, length = 50)
     @Getter(AccessLevel.NONE)
     private Set<Authority> authorities = new HashSet<>();
-
-    @Version
-    private long version;
 
     public User(String username, String passwordHash, Set<Authority> authorities) {
         this.username = username;
