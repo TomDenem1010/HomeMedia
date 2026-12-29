@@ -12,7 +12,6 @@ import com.home.media.auth.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/** Record-based entry point for callers outside the auth module. */
 @Component
 @RequiredArgsConstructor
 public class UserController {

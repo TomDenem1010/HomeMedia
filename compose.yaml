@@ -3,14 +3,12 @@ services:
     image: gvenzl/oracle-free:23-slim
     user: "0:0"
     entrypoint: ["/bin/bash", "-c"]
-    # Prepare only the mount directory; Oracle itself runs as UID 54321.
     command:
       - "chown 54321:54321 /opt/oracle/oradata && chmod 750 /opt/oracle/oradata"
     volumes:
       - ./db:/opt/oracle/oradata
 
   oracle:
-    # Non-faststart extracts database files into the host bind mount on first start.
     image: gvenzl/oracle-free:23-slim
     container_name: media-oracle
     depends_on:

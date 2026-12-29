@@ -44,7 +44,6 @@ public class SecurityConfiguration {
     }
 
     private AuthorizationManager<RequestAuthorizationContext> requireAuthority(UserRepository repository, Authority authority) {
-        // Check the database so permission changes affect existing sessions immediately.
         return (authentication, context) -> {
             var current = authentication.get();
             return new AuthorizationDecision(current != null && current.isAuthenticated()

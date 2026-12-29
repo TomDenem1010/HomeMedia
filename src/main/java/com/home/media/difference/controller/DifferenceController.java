@@ -6,7 +6,6 @@ import com.home.media.difference.service.DifferenceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/** Record-based entry point for callers outside the difference module. */
 @Component
 @RequiredArgsConstructor
 public class DifferenceController {

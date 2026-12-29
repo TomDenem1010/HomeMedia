@@ -26,7 +26,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @EntityGraph(attributePaths = "authorities")
     List<User> findAllByOrderByUsernameAsc();
 
-    // Serialize authority changes in a stable order to preserve the last AUTH user.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u order by u.id")
     List<User> findAllForUpdate();

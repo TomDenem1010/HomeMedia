@@ -11,12 +11,12 @@
     try {
         const saved = localStorage.getItem('media.nav.collapsed');
         if (saved !== null) collapsed = saved === 'true';
-    } catch { /* Navigation also works when storage is unavailable. */ }
+    } catch {  }
     setCollapsed(collapsed);
     toggle?.addEventListener('click', () => {
         const next = !document.body.classList.contains('nav-collapsed');
         setCollapsed(next);
-        try { localStorage.setItem('media.nav.collapsed', String(next)); } catch { /* Optional preference. */ }
+        try { localStorage.setItem('media.nav.collapsed', String(next)); } catch {  }
     });
     document.querySelector('#user-search')?.addEventListener('input', (event) => {
         const query = event.target.value.trim().toLowerCase();

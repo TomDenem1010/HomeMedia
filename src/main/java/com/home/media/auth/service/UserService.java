@@ -81,7 +81,6 @@ public class UserService {
         String passwordHash = request.password() == null || request.password().isEmpty()
                 ? null : passwordEncoder.encode(request.password());
         user.update(username, passwordHash, request.authorities());
-        // Collection-only changes must also advance the optimistic version.
         save(user);
         return toResponse(user);
     }
