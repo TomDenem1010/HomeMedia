@@ -2,10 +2,13 @@ package com.home.media.frontend.difference.controller;
 
 import com.home.media.difference.controller.DifferenceController;
 import com.home.media.difference.dto.ComparisonRequest;
+import com.home.media.difference.dto.ComparisonResponse;
 import com.home.media.difference.exception.ComparisonException;
 import com.home.media.frontend.common.model.FormError;
 import com.home.media.frontend.difference.model.ComparisonPage;
 import jakarta.validation.Valid;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -14,9 +17,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Controller
 @RequestMapping("/difference")
@@ -27,7 +27,7 @@ public class DifferencePageController {
 
     @GetMapping
     public ModelAndView comparison() {
-        return page(new ComparisonPage(new ComparisonRequest("", ""), null, List.of()));
+        return page(new ComparisonRequest("", ""), null, List.of());
     }
 
     @PostMapping
@@ -36,15 +36,16 @@ public class DifferencePageController {
                 .map(error -> new FormError(error.getField(), error.getDefaultMessage())).toList());
         if (errors.isEmpty()) {
             try {
-                return page(new ComparisonPage(request, differenceController.compare(request), List.of()));
+                return page(request, differenceController.compare(request), List.of());
             } catch (ComparisonException exception) {
                 errors.add(new FormError(exception.getField(), exception.getMessage()));
             }
         }
-        return page(new ComparisonPage(request, null, errors));
+        return page(request, null, errors);
     }
 
-    private ModelAndView page(ComparisonPage page) {
+    private ModelAndView page(ComparisonRequest request, ComparisonResponse result, List<FormError> errors) {
+        var page = new ComparisonPage(request, result, errors, differenceController.pathSuggestions().paths());
         return new ModelAndView("difference/comparison", "page", page);
     }
 }

@@ -16,12 +16,14 @@ class ComparisonPageTest {
     private ComparisonRequest request;
     private ArrayList<FormError> source;
     private ComparisonPage page;
+    private ArrayList<String> suggestions;
 
     @BeforeEach
     void setUp() {
         request = new ComparisonRequest("first", "second");
         source = new ArrayList<>(List.of(new FormError("firstPath", "Unavailable")));
-        page = new ComparisonPage(request, null, source);
+        suggestions = new ArrayList<>(List.of("C:\\Media"));
+        page = new ComparisonPage(request, null, source, suggestions);
     }
 
     @Test
@@ -31,5 +33,12 @@ class ComparisonPageTest {
         assertNull(page.result());
         assertEquals(1, page.errors().size());
         assertThrows(UnsupportedOperationException.class, () -> page.errors().clear());
+    }
+
+    @Test
+    void copiesSavedSuggestions() {
+        suggestions.clear();
+        assertEquals(List.of("C:\\Media"), page.pathSuggestions());
+        assertThrows(UnsupportedOperationException.class, () -> page.pathSuggestions().clear());
     }
 }

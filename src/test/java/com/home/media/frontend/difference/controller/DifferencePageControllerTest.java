@@ -3,6 +3,7 @@ package com.home.media.frontend.difference.controller;
 import com.home.media.difference.controller.DifferenceController;
 import com.home.media.difference.dto.ComparisonRequest;
 import com.home.media.difference.dto.ComparisonResponse;
+import com.home.media.difference.dto.PathSuggestionsResponse;
 import com.home.media.difference.exception.ComparisonException;
 import com.home.media.difference.exception.ComparisonTimeoutException;
 import com.home.media.frontend.difference.model.ComparisonPage;
@@ -18,8 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class DifferencePageControllerTest {
@@ -34,6 +38,7 @@ class DifferencePageControllerTest {
         controller = new DifferencePageController(difference);
         binding = mock(BindingResult.class);
         request = new ComparisonRequest("first", "second");
+        when(difference.pathSuggestions()).thenReturn(new PathSuggestionsResponse(List.of("C:\\Saved")));
     }
 
     @Test
@@ -42,6 +47,7 @@ class DifferencePageControllerTest {
         assertEquals("", page.request().firstPath());
         assertNull(page.result());
         assertTrue(page.errors().isEmpty());
+        assertEquals(List.of("C:\\Saved"), page.pathSuggestions());
     }
 
     @Test
@@ -57,7 +63,7 @@ class DifferencePageControllerTest {
         var page = page(controller.compare(request, binding));
         assertEquals("Required", page.errors().getFirst().message());
         assertSame(request, page.request());
-        verifyNoInteractions(difference);
+        verify(difference, never()).compare(any());
     }
 
     @Test
@@ -78,6 +84,18 @@ class DifferencePageControllerTest {
         assertNull(page.errors().getFirst().field());
         assertEquals(timeout.getMessage(), page.errors().getFirst().message());
         assertSame(request, page.request());
+    }
+
+    @Test
+    void refreshesSharedSuggestionsAfterSubmittingComparison() {
+        var result = new ComparisonResponse("first", "second", 0, 0, 0, List.of(), List.of(), List.of());
+        when(difference.compare(request)).thenReturn(result);
+        when(difference.pathSuggestions()).thenReturn(new PathSuggestionsResponse(List.of("first", "second")));
+        var page = page(controller.compare(request, binding));
+        assertEquals(List.of("first", "second"), page.pathSuggestions());
+        var order = inOrder(difference);
+        order.verify(difference).compare(request);
+        order.verify(difference).pathSuggestions();
     }
     private ComparisonPage page(ModelAndView view) {
         assertEquals("difference/comparison", view.getViewName());

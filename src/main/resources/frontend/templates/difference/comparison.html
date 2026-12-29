@@ -24,21 +24,24 @@
 
         <form class="card comparison-form" id="comparison-form" th:action="@{/difference}" method="post">
             <div class="card-heading">
-                <div><h2>Choose your locations</h2><p class="muted">Enter a local path, mounted drive, network share, or connected phone location. Surrounding double quotes are optional.</p></div>
+                <div><h2>Choose your locations</h2><p class="muted">Type a location or choose a saved path from the dropdown. Local paths, mounted drives, network shares and connected phone locations are supported.</p></div>
                 <span class="outline-badge">READ ONLY</span>
             </div>
             <div class="comparison-inputs">
                 <div>
                     <label for="firstPath">First location</label>
-                    <input id="firstPath" name="firstPath" th:value="${page.request.firstPath}" placeholder="C:\Users\User\Videos" required maxlength="32767" autocomplete="off" spellcheck="false" aria-describedby="first-path-help">
+                    <input id="firstPath" name="firstPath" list="saved-path-suggestions" th:value="${page.request.firstPath}" placeholder="C:\Users\User\Videos" required maxlength="32767" autocomplete="off" spellcheck="false" aria-describedby="first-path-help">
                     <p class="field-help" id="first-path-help">All files and subfolders are scanned. These folder names define the comparison scope.</p>
                 </div>
                 <div>
                     <label for="secondPath">Second location</label>
-                    <input id="secondPath" name="secondPath" th:value="${page.request.secondPath}" placeholder="\\storage\backup" required maxlength="32767" autocomplete="off" spellcheck="false" aria-describedby="second-path-help">
+                    <input id="secondPath" name="secondPath" list="saved-path-suggestions" th:value="${page.request.secondPath}" placeholder="\\storage\backup" required maxlength="32767" autocomplete="off" spellcheck="false" aria-describedby="second-path-help">
                     <p class="field-help" id="second-path-help">Only files whose immediate folder name occurs in the first location are compared.</p>
                 </div>
             </div>
+            <datalist id="saved-path-suggestions">
+                <option th:each="path : ${page.pathSuggestions}" th:value="${path}"></option>
+            </datalist>
             <div class="comparison-actions">
                 <p class="field-help">Matching requires the same folder name, file name and exact byte size. Names are case insensitive.</p>
                 <button class="button primary" type="submit" id="compare-button">Compare locations <span aria-hidden="true">&#8599;</span></button>
@@ -67,7 +70,7 @@
         </th:block>
 
         <p class="page-footnote">For phones, copy the full location from This PC (or Ez a g&#233;p), including the phone and storage names. Keep the phone unlocked, connected by USB, and in File transfer (MTP) mode throughout the comparison.</p>
-        <p class="page-footnote">This comparison reads file metadata only. Files with matching names and sizes are treated as copies; their contents are not verified. Nothing is written to either location or saved to the database. Symbolic links are not followed.</p>
+        <p class="page-footnote">This comparison reads file metadata only. Files with matching names and sizes are treated as copies; their contents are not verified. Submitted location paths are saved for future suggestions. File metadata and comparison results are not stored. Nothing is written to either location. Symbolic links are not followed.</p>
     </main>
 </div>
 <script defer th:src="@{/js/difference.js}"></script>

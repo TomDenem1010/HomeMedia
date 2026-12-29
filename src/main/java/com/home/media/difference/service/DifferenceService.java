@@ -33,12 +33,14 @@ public class DifferenceService {
 
     private final List<LocationScanner> locationScanners;
     private final ComparisonExecutor comparisonExecutor;
+    private final PathSuggestionService pathSuggestionService;
 
     public ComparisonResponse compare(@Valid ComparisonRequest request) {
         return comparisonExecutor.execute(() -> compareLocations(request));
     }
 
     private ComparisonResponse compareLocations(ComparisonRequest request) {
+        pathSuggestionService.remember(request);
         String firstPath = locationPath(request.firstPath(), "firstPath");
         String secondPath = locationPath(request.secondPath(), "secondPath");
         DirectorySnapshot first = scan(firstPath, FolderFilter.all(), "firstPath");

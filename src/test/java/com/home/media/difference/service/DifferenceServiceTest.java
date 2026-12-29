@@ -25,12 +25,14 @@ class DifferenceServiceTest {
     private LocationScanner scanner;
     private DifferenceService service;
     private ComparisonExecutor executor;
+    private PathSuggestionService suggestions;
 
     @BeforeEach
     void setUp() {
         scanner = mock(LocationScanner.class);
         executor = mock(ComparisonExecutor.class);
-        service = new DifferenceService(List.of(scanner), executor);
+        suggestions = mock(PathSuggestionService.class);
+        service = new DifferenceService(List.of(scanner), executor, suggestions);
         when(executor.execute(any())).thenAnswer(invocation -> {
             Callable<ComparisonResponse> operation = invocation.getArgument(0);
             return operation.call();
@@ -46,10 +48,19 @@ class DifferenceServiceTest {
         }
         verify(scanner, never()).scan(anyString(), any());
     }
+
     @Test
     void preservesNamedTimeoutWithoutStartingAnotherScan() {
         doThrow(new ComparisonTimeoutException(Duration.ofSeconds(30))).when(executor).execute(any());
         assertThrows(ComparisonTimeoutException.class,
                 () -> service.compare(new ComparisonRequest("first", "second")));
         verifyNoInteractions(scanner);
-    }}
+    }
+
+    @Test
+    void remembersBothSubmittedPathsEvenWhenComparisonCannotScanThem() {
+        var request = new ComparisonRequest("unsupported", "second");
+        assertThrows(ComparisonException.class, () -> service.compare(request));
+        verify(suggestions).remember(request);
+    }
+}
