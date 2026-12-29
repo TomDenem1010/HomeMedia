@@ -1,5 +1,8 @@
 package com.home.media.frontend.difference.controller;
 
+import com.home.media.common.logging.LogDebug;
+import com.home.media.common.logging.LogInfo;
+
 import com.home.media.difference.controller.DifferenceController;
 import com.home.media.difference.dto.ComparisonRequest;
 import com.home.media.difference.dto.ComparisonResponse;
@@ -21,6 +24,8 @@ import org.springframework.web.servlet.ModelAndView;
 @Controller
 @RequestMapping("/difference")
 @RequiredArgsConstructor
+@LogDebug
+@LogInfo
 public class DifferencePageController {
 
     private final DifferenceController differenceController;

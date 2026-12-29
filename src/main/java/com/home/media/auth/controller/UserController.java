@@ -1,5 +1,8 @@
 package com.home.media.auth.controller;
 
+import com.home.media.common.logging.LogDebug;
+import com.home.media.common.logging.LogInfo;
+
 import com.home.media.auth.dto.AuthorityListResponse;
 import com.home.media.auth.dto.CreateUserRequest;
 import com.home.media.auth.dto.UpdateUserRequest;
@@ -14,6 +17,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
+@LogDebug
+@LogInfo
 public class UserController {
 
     private final UserService userService;

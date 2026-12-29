@@ -1,5 +1,8 @@
 package com.home.media.frontend.common.controller;
 
+import com.home.media.common.logging.LogDebug;
+import com.home.media.common.logging.LogInfo;
+
 import com.home.media.auth.controller.UserController;
 import com.home.media.auth.dto.UserAccessRequest;
 import com.home.media.auth.security.UserPrincipal;
@@ -14,6 +17,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 @ControllerAdvice(basePackages = "com.home.media.frontend")
 @RequiredArgsConstructor
+@LogDebug
+@LogInfo
 public class NavigationAdvice {
 
     private final UserController userController;

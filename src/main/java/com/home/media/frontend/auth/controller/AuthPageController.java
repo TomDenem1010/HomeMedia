@@ -1,5 +1,8 @@
 package com.home.media.frontend.auth.controller;
 
+import com.home.media.common.logging.LogDebug;
+import com.home.media.common.logging.LogInfo;
+
 import com.home.media.auth.controller.UserController;
 import com.home.media.auth.dto.CreateUserRequest;
 import com.home.media.auth.dto.UpdateUserRequest;
@@ -26,6 +29,8 @@ import java.util.Set;
 @Controller
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@LogDebug
+@LogInfo
 public class AuthPageController {
 
     private final UserController userController;

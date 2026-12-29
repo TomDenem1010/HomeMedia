@@ -1,5 +1,8 @@
 package com.home.media.difference.controller;
 
+import com.home.media.common.logging.LogDebug;
+import com.home.media.common.logging.LogInfo;
+
 import com.home.media.difference.dto.ComparisonRequest;
 import com.home.media.difference.dto.ComparisonResponse;
 import com.home.media.difference.dto.PathSuggestionsResponse;
@@ -10,6 +13,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
+@LogDebug
+@LogInfo
 public class DifferenceController {
 
     private final DifferenceService differenceService;
