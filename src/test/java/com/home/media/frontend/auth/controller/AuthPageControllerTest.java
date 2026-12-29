@@ -55,11 +55,11 @@ class AuthPageControllerTest {
     }
 
     @Test
-    void rendersCreationFormWithEnumAuthorities() {
+    void rendersCreationFormWithNoPermissionsSelectedAndEnumAuthoritiesAvailable() {
         stubAuthorities();
         var page = page(controller.newUser());
         assertFalse(page.editing());
-        assertEquals(Set.of(Authority.AUTH), page.authorities());
+        assertTrue(page.authorities().isEmpty());
         assertEquals(List.of(Authority.values()), page.availableAuthorities());
     }
 

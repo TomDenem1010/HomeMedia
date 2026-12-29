@@ -37,7 +37,7 @@ public class AuthPageController {
 
     @GetMapping("/users/new")
     public ModelAndView newUser() {
-        return form(null, null, "", Set.of(Authority.AUTH), List.of());
+        return form(null, null, "", Set.of(), List.of());
     }
 
     @GetMapping("/users/{id}/edit")
