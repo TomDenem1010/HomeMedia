@@ -7,6 +7,7 @@ import com.home.media.difference.controller.DifferenceController;
 import com.home.media.difference.dto.ComparisonRequest;
 import com.home.media.difference.dto.ComparisonResponse;
 import com.home.media.difference.exception.ComparisonException;
+import com.home.media.difference.exception.ComparisonTimeoutException;
 import com.home.media.frontend.common.model.FormError;
 import com.home.media.frontend.difference.model.ComparisonPage;
 import jakarta.validation.Valid;
@@ -44,6 +45,8 @@ public class DifferencePageController {
                 return page(request, differenceController.compare(request), List.of());
             } catch (ComparisonException exception) {
                 errors.add(new FormError(exception.getField(), exception.getMessage()));
+            } catch (ComparisonTimeoutException exception) {
+                errors.add(new FormError(null, exception.getMessage()));
             }
         }
         return page(request, null, errors);

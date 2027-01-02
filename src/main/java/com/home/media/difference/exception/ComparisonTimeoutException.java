@@ -2,10 +2,13 @@ package com.home.media.difference.exception;
 
 import java.time.Duration;
 
-public final class ComparisonTimeoutException extends ComparisonException {
+import com.home.media.common.exception.MediaException;
+
+public final class ComparisonTimeoutException extends MediaException {
 
     public ComparisonTimeoutException(Duration timeout) {
-        super(null, "The comparison timed out after " + timeout.toSeconds()
-                + " seconds. Try comparing smaller folders.");
+        super("The comparison timed out after " 
+                + timeout.toSeconds()
+                + " seconds.");
     }
 }

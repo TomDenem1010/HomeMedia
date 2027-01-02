@@ -72,7 +72,6 @@ class ComparisonExecutorTest {
     void timeoutCancelsRunningOrQueuedWorkAndThrowsNamedException() throws Exception {
         when(result.get(30_000L, TimeUnit.MILLISECONDS)).thenThrow(new TimeoutException());
         var failure = assertThrows(ComparisonTimeoutException.class, () -> executor.execute(operation));
-        assertNull(failure.getField());
         assertTrue(failure.getMessage().contains("30 seconds"));
         verify(result).cancel(true);
         verify(pool).remove(result);
