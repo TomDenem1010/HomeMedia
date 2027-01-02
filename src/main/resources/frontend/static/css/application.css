@@ -6,6 +6,7 @@
     --canvas: #f6f7f3;
     --border: #e4e8e0;
     --sidebar: 246px;
+    --topbar-height: 80px;
     font-family: 'Segoe UI',Arial,sans-serif;
     color: var(--ink);
     font-size: 14px;
@@ -304,9 +305,12 @@ button:disabled {
     transition: margin-left .2s
 }
 .topbar {
-    height: 80px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: var(--topbar-height);
     padding: 0 48px;
-    background: #ffffffa8;
+    background: #fafbf9;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -835,8 +839,10 @@ tbody tr:hover {
     .content {
         padding: 28px 18px
     }
+    :root {
+        --topbar-height: 65px;
+    }
     .topbar {
-        height: 65px;
         padding: 0 18px
     }
     .topbar-badge {
@@ -1098,6 +1104,7 @@ tbody tr:hover {
     padding: 14px var(--video-inset);
     border-top: 1px solid var(--border);
     background: #fafbf8;
+    border-radius: 0 0 14px 14px;
 }
 .video-notice {
     margin: 0 var(--video-inset) var(--video-inset);
@@ -1122,6 +1129,21 @@ tbody tr:hover {
     border-radius: 10px;
     background: #fafbf8;
 }
+.video-results .table-scroll {
+    height: min(24rem, 55vh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+.video-results .table-scroll:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: -2px;
+}
+.video-results thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
 .video-results table {
     white-space: normal;
     overflow-wrap: anywhere;
@@ -1141,7 +1163,7 @@ tbody tr:hover {
     background: #eef4e6;
 }
 .video-playback {
-    scroll-margin-top: 20px;
+    scroll-margin-top: calc(var(--topbar-height) + 20px);
 }
 .video-player {
     display: block;
@@ -1159,4 +1181,74 @@ tbody tr:hover {
     .video-search-actions {
         justify-content: flex-start;
     }
+}
+
+.video-library > .video-search {
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+}
+.video-suggestions,
+.video-suggestion-input {
+    position: relative;
+    min-width: 0;
+}
+.video-suggestion-input input {
+    padding-right: 42px;
+}
+.video-filter-clear {
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    color: #4a6255;
+    background: transparent;
+    font-size: 20px;
+    line-height: 1;
+}
+.video-filter-clear:hover {
+    background: #eaf1e5;
+}
+.video-filter-clear:focus-visible {
+    outline-offset: 0;
+}
+.video-suggestion-popup {
+    position: absolute;
+    z-index: 2;
+    inset: calc(100% + 6px) 0 auto;
+    border: 1px solid #dce5d2;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(23, 42, 39, .14);
+    overflow: hidden;
+}
+.video-suggestion-list {
+    height: 13rem;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+.video-suggestion-list [role="option"] {
+    padding: 9px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.video-suggestion-list [role="option"]:hover,
+.video-suggestion-list [aria-selected="true"] {
+    background: #eef4e6;
+    color: var(--green);
+}
+.video-suggestion-empty {
+    position: absolute;
+    inset: 14px 14px auto;
+    color: #5e6f66;
 }

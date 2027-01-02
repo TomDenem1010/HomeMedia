@@ -39,20 +39,37 @@
                     <label for="name">Video name</label>
                     <input id="name" name="name" th:value="${page.filter.name}" maxlength="255">
                 </div>
-                <div>
+                <div class="video-suggestions">
                     <label for="actor">Actor</label>
-                    <input id="actor" name="actor" list="video-actors" th:value="${page.filter.actor}" maxlength="255">
-                    <datalist id="video-actors">
-                        <option th:each="actor : ${page.results.actors}" th:value="${actor}"></option>
-                    </datalist>
+                    <div class="video-suggestion-input">
+                        <input id="actor" name="actor" th:value="${page.filter.actor}" maxlength="255"
+                               autocomplete="off" role="combobox" aria-autocomplete="list"
+                               aria-controls="video-actors" aria-expanded="false">
+                        <button class="video-filter-clear" type="button" aria-label="Clear actor filter" hidden>&times;</button>
+                    </div>
+                    <div class="video-suggestion-popup" hidden>
+                        <ul id="video-actors" class="video-suggestion-list" role="listbox" aria-label="Actors">
+                            <li th:each="actor, status : ${page.results.actors}" role="option" aria-selected="false"
+                                th:id="|video-actor-${status.index}|" th:text="${actor}"></li>
+                        </ul>
+                        <p class="video-suggestion-empty" role="status" hidden>No matching actors.</p>
+                    </div>
                 </div>
-                <div>
+                <div class="video-suggestions">
                     <label for="parentFolderName">Parent folder</label>
-                    <input id="parentFolderName" name="parentFolderName" list="video-folders"
-                           th:value="${page.filter.parentFolderName}" maxlength="255">
-                    <datalist id="video-folders">
-                        <option th:each="folder : ${page.results.parentFolders}" th:value="${folder}"></option>
-                    </datalist>
+                    <div class="video-suggestion-input">
+                        <input id="parentFolderName" name="parentFolderName" th:value="${page.filter.parentFolderName}"
+                               maxlength="255" autocomplete="off" role="combobox" aria-autocomplete="list"
+                               aria-controls="video-folders" aria-expanded="false">
+                        <button class="video-filter-clear" type="button" aria-label="Clear parent folder filter" hidden>&times;</button>
+                    </div>
+                    <div class="video-suggestion-popup" hidden>
+                        <ul id="video-folders" class="video-suggestion-list" role="listbox" aria-label="Parent folders">
+                            <li th:each="folder, status : ${page.results.parentFolders}" role="option" aria-selected="false"
+                                th:id="|video-folder-${status.index}|" th:text="${folder}"></li>
+                        </ul>
+                        <p class="video-suggestion-empty" role="status" hidden>No matching folders.</p>
+                    </div>
                 </div>
             </div>
             <div class="video-search-actions">
@@ -61,18 +78,18 @@
             </div>
         </form>
 
-        <section class="card video-playback" id="player" aria-labelledby="video-playing-title" th:if="${page.selected != null}">
+        <section class="card video-playback" id="player" aria-labelledby="video-playing-title" th:attr="hidden=${page.selected == null} ? 'hidden' : null">
             <div class="video-card-heading">
-                <h2 id="video-playing-title" th:text="${page.selected.name}"></h2>
+                <h2 id="video-playing-title" th:text="${page.selected?.name}"></h2>
                 <p>
-                    <span th:text="${page.selected.parentFolderName}"></span>
-                    <span th:unless="${page.selected.actors.isEmpty()}">
-                        &middot; <span th:text="${#strings.listJoin(page.selected.actors, ', ')}"></span>
+                    <span id="video-playing-folder" th:text="${page.selected?.parentFolderName}"></span>
+                    <span id="video-playing-cast" th:attr="hidden=${page.selected == null or page.selected.actors.isEmpty()} ? 'hidden' : null">
+                        &middot; <span id="video-playing-actors" th:text="${page.selected != null ? #strings.listJoin(page.selected.actors, ', ') : ''}"></span>
                     </span>
                 </p>
             </div>
-            <video class="video-player" controls preload="metadata"
-                   th:src="@{/video/{id}/stream(id=${page.selected.id})}">
+            <video class="video-player" controls playsinline preload="metadata"
+                   th:src="${page.selected != null} ? @{/video/{id}/stream(id=${page.selected.id})} : null">
                 Your browser does not support HTML video.
             </video>
             <p class="alert error video-notice" id="video-playback-error" role="alert" hidden>
@@ -89,7 +106,8 @@
                 <strong>No videos found</strong>
                 <p>Import a folder or adjust your search filters.</p>
             </div>
-            <div class="table-scroll" th:unless="${page.results.videos.isEmpty()}">
+            <div class="table-scroll" tabindex="0" role="region" aria-labelledby="video-results-title"
+                 th:unless="${page.results.videos.isEmpty()}">
                 <table>
                     <thead><tr><th scope="col">Video</th><th scope="col">Actors</th><th scope="col">Parent folder</th></tr></thead>
                     <tbody>
@@ -97,7 +115,10 @@
                         th:classappend="${page.selected != null and page.selected.id == video.id} ? 'video-selected'">
                         <td>
                             <a class="video-result-link"
-                               th:attr="aria-current=${page.selected != null and page.selected.id == video.id ? 'true' : null}"
+                               th:attr="aria-current=${page.selected != null and page.selected.id == video.id ? 'true' : null},
+                                        data-stream-url=@{/video/{id}/stream(id=${video.id})},
+                                        data-folder=${video.parentFolderName},
+                                        data-actors=${#strings.listJoin(video.actors, ', ')}"
                                th:href="@{/video(name=${page.filter.name},actor=${page.filter.actor},parentFolderName=${page.filter.parentFolderName},selected=${video.id})} + '#player'"
                                th:text="${video.name}"></a>
                         </td>
