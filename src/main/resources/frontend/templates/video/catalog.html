@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Video library')}"></head>
+<body class="app-body">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<div class="main-shell">
+    <header class="topbar">
+        <div><span class="muted">Workspace</span><span class="breadcrumb-divider">/</span><span>Video</span></div>
+    </header>
+    <main class="content video-library">
+        <div class="page-heading">
+            <h1>Video library</h1>
+        </div>
+
+        <form class="card video-import" th:action="@{/video/import}" method="post">
+            <div class="video-card-heading">
+                <h2>Import videos</h2>
+                <p id="video-import-help">Scans for MP4 files in the folder and its subfolders. Each import replaces the active catalog.</p>
+            </div>
+            <div class="video-import-fields">
+                <div>
+                    <label for="path">Windows or NAS folder</label>
+                    <input id="path" name="path" th:value="${page.importPath}" placeholder="C:\Users\User\Videos"
+                           required maxlength="32767" spellcheck="false" aria-describedby="video-import-help">
+                </div>
+                <button type="submit" class="button primary">Import videos</button>
+            </div>
+            <p class="alert error video-notice" role="alert" th:if="${page.error != null}" th:text="${page.error}"></p>
+            <p class="alert success video-notice" role="status" th:if="${page.imported != null}"
+               th:text="|${page.imported.imported} imported, ${page.imported.alreadyCatalogued} already catalogued|"></p>
+        </form>
+
+        <form class="card video-search" th:action="@{/video}" method="get">
+            <div class="video-card-heading">
+                <h2>Find videos</h2>
+            </div>
+            <div class="video-filters">
+                <div>
+                    <label for="name">Video name</label>
+                    <input id="name" name="name" th:value="${page.filter.name}" maxlength="255">
+                </div>
+                <div>
+                    <label for="actor">Actor</label>
+                    <input id="actor" name="actor" list="video-actors" th:value="${page.filter.actor}" maxlength="255">
+                    <datalist id="video-actors">
+                        <option th:each="actor : ${page.results.actors}" th:value="${actor}"></option>
+                    </datalist>
+                </div>
+                <div>
+                    <label for="parentFolderName">Parent folder</label>
+                    <input id="parentFolderName" name="parentFolderName" list="video-folders"
+                           th:value="${page.filter.parentFolderName}" maxlength="255">
+                    <datalist id="video-folders">
+                        <option th:each="folder : ${page.results.parentFolders}" th:value="${folder}"></option>
+                    </datalist>
+                </div>
+            </div>
+            <div class="video-search-actions">
+                <a class="button secondary" th:href="@{/video}">Clear filters</a>
+                <button type="submit" class="button primary">Search</button>
+            </div>
+        </form>
+
+        <section class="card video-playback" id="player" aria-labelledby="video-playing-title" th:if="${page.selected != null}">
+            <div class="video-card-heading">
+                <h2 id="video-playing-title" th:text="${page.selected.name}"></h2>
+                <p>
+                    <span th:text="${page.selected.parentFolderName}"></span>
+                    <span th:unless="${page.selected.actors.isEmpty()}">
+                        &middot; <span th:text="${#strings.listJoin(page.selected.actors, ', ')}"></span>
+                    </span>
+                </p>
+            </div>
+            <video class="video-player" controls preload="metadata"
+                   th:src="@{/video/{id}/stream(id=${page.selected.id})}">
+                Your browser does not support HTML video.
+            </video>
+            <p class="alert error video-notice" id="video-playback-error" role="alert" hidden>
+                This video could not be played. Check that the file is available and the browser supports its format.
+            </p>
+        </section>
+
+        <section class="card video-results" aria-labelledby="video-results-title">
+            <div class="video-card-heading">
+                <h2 id="video-results-title">Results</h2>
+                <span class="video-result-count" th:unless="${page.results.videos.isEmpty()}" th:text="|${page.results.videos.size()} found|"></span>
+            </div>
+            <div class="video-empty" th:if="${page.results.videos.isEmpty()}">
+                <strong>No videos found</strong>
+                <p>Import a folder or adjust your search filters.</p>
+            </div>
+            <div class="table-scroll" th:unless="${page.results.videos.isEmpty()}">
+                <table>
+                    <thead><tr><th scope="col">Video</th><th scope="col">Actors</th><th scope="col">Parent folder</th></tr></thead>
+                    <tbody>
+                    <tr th:each="video : ${page.results.videos}"
+                        th:classappend="${page.selected != null and page.selected.id == video.id} ? 'video-selected'">
+                        <td>
+                            <a class="video-result-link"
+                               th:attr="aria-current=${page.selected != null and page.selected.id == video.id ? 'true' : null}"
+                               th:href="@{/video(name=${page.filter.name},actor=${page.filter.actor},parentFolderName=${page.filter.parentFolderName},selected=${video.id})} + '#player'"
+                               th:text="${video.name}"></a>
+                        </td>
+                        <td th:text="${#strings.listJoin(video.actors, ', ')}"></td>
+                        <td th:text="${video.parentFolderName}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+<script defer th:src="@{/js/video.js}"></script>
+</body>
+</html>

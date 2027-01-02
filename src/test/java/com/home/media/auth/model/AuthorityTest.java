@@ -17,7 +17,7 @@ class AuthorityTest {
 
     @Test
     void providesDescriptionsForEveryAssignablePermission() {
-        assertArrayEquals(new Authority[]{Authority.AUTH, Authority.DIFFERENCE}, authorities);
+        assertArrayEquals(new Authority[]{Authority.AUTH, Authority.DIFFERENCE, Authority.VIDEO}, authorities);
         for (var authority : authorities) {
             assertFalse(authority.getDescription().isBlank());
             assertSame(authority, Authority.valueOf(authority.name()));

@@ -7,7 +7,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum Authority {
     AUTH("Manage users and their permissions."),
-    DIFFERENCE("Compare files across backup locations.");
+    DIFFERENCE("Compare files across backup locations."),
+    VIDEO("Import, search and play videos.");
 
     private final String description;
 }

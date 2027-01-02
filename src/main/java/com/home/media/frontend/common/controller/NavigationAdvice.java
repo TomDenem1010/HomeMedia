@@ -32,7 +32,9 @@ public class NavigationAdvice {
         }
         var access = userController.getAccess(new UserAccessRequest(principal.getUserId()));
         String path = request.getServletPath();
-        String activeSection = path.startsWith("/difference") ? "DIFFERENCE" : path.startsWith("/auth") ? "AUTH" : "";
+        String activeSection = path.startsWith("/difference") ? "DIFFERENCE"
+                : path.startsWith("/auth") ? "AUTH"
+                : path.startsWith("/video") ? "VIDEO" : "";
         return new Navigation(access.authorities(), activeSection);
     }
 }

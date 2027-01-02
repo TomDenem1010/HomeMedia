@@ -22,6 +22,9 @@ public class HomeController {
         if (navigation.differenceAllowed()) {
             return new ModelAndView("redirect:/difference");
         }
+        if (navigation.videoAllowed()) {
+            return new ModelAndView("redirect:/video");
+        }
         return new ModelAndView("home");
     }
 }

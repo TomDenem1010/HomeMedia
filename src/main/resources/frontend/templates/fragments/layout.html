@@ -25,6 +25,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg>
             <span class="nav-label">DIFFERENCE</span><span class="nav-marker nav-label"></span>
         </a>
+        <a class="nav-link" th:if="${navigation.videoAllowed()}" th:classappend="${navigation.activeSection == 'VIDEO'} ? 'active'" th:href="@{/video}" th:attr="aria-current=${navigation.activeSection == 'VIDEO' ? 'page' : null}" title="VIDEO">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>
+            <span class="nav-label">VIDEO</span><span class="nav-marker nav-label"></span>
+        </a>
     </nav>
     <div class="sidebar-bottom">
         <div class="workspace-note nav-label"><span class="status-dot"></span> Secure workspace</div>

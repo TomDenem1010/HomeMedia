@@ -32,6 +32,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/login", "/css/**", "/js/**", "/error").permitAll()
                         .requestMatchers("/auth", "/auth/**").access(new AuthorityAuthorizationManager(userRepository, Authority.AUTH))
                         .requestMatchers("/difference", "/difference/**").access(new AuthorityAuthorizationManager(userRepository, Authority.DIFFERENCE))
+                        .requestMatchers("/video", "/video/**").access(new AuthorityAuthorizationManager(userRepository, Authority.VIDEO))
                         .requestMatchers("/").authenticated()
                         .anyRequest().denyAll())
                 .formLogin(login -> login.loginPage("/login").defaultSuccessUrl("/", true).permitAll())

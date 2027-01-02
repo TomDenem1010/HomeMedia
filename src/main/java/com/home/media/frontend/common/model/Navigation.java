@@ -14,6 +14,10 @@ public record Navigation(Set<Authority> authorities, String activeSection) {
         return authorities.contains(Authority.AUTH);
     }
 
+    public boolean videoAllowed() {
+        return authorities.contains(Authority.VIDEO);
+    }
+
     public boolean differenceAllowed() {
         return authorities.contains(Authority.DIFFERENCE);
     }

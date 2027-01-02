@@ -36,7 +36,7 @@ class UserFormPageTest {
         assertTrue(page.editing());
         assertFalse(new UserFormPage(null, null, "", Set.of(), List.of(), List.of()).editing());
         assertEquals(Set.of(Authority.AUTH), page.authorities());
-        assertEquals(2, page.availableAuthorities().size());
+        assertEquals(List.of(Authority.values()), page.availableAuthorities());
         assertEquals(1, page.errors().size());
         assertThrows(UnsupportedOperationException.class, () -> page.errors().clear());
         assertThrows(UnsupportedOperationException.class, () -> page.authorities().clear());
